@@ -1011,6 +1011,11 @@ kbd {
     white-space: nowrap;
   }
 
+  .top .btn.small {
+    width: auto;
+    flex: none;
+  }
+
   .hero h1 {
     font-size: 44px;
   }
