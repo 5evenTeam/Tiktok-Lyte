@@ -3,11 +3,6 @@
 const { Menu, shell: electronShell, app, clipboard } = require('electron');
 const { DESTINATIONS } = require('./constants');
 
-/**
- * All menus are native popups. Native menus paint above the WebContentsView,
- * which lets the shell keep its custom titlebar without layering hacks.
- */
-
 function newTabMenu({ win, onPick, onOpenLink }) {
   const template = DESTINATIONS.map((entry) => ({
     label: entry.label,

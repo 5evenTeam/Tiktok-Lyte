@@ -10,7 +10,6 @@ function isPlainObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-/** Merge patch into base without letting a patch mutate prototypes. */
 function merge(base, patch) {
   const output = Array.isArray(base) ? base.slice() : { ...base };
   if (!isPlainObject(patch)) return output;
@@ -53,7 +52,6 @@ class Settings extends EventEmitter {
     return this.data;
   }
 
-  /** Internal bookkeeping that should not trigger side effects. */
   setQuiet(patch) {
     this.data = merge(this.data, patch);
     this.saveSoon();

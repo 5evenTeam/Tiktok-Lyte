@@ -72,8 +72,6 @@ let pendingDeepLink = null;
 
 const find = { open: false, text: '', requestId: 0 };
 
-/* ------------------------------------------------------------------ boot */
-
 app.setName(C.APP_NAME);
 app.setAppUserModelId(C.APP_ID);
 
@@ -249,8 +247,6 @@ async function main() {
   }
 }
 
-/* -------------------------------------------------------------- session */
-
 function configureSessionProduct() {
   ses = electronSession.fromPartition(C.PARTITION);
   ses.setUserAgent(app.userAgentFallback);
@@ -275,12 +271,8 @@ function configureSessionProduct() {
   });
   try {
     ses.setSpellCheckerLanguages(['en-US']);
-  } catch {
-    /* locale packs vary */
-  }
+  } catch {}
 }
-
-/* --------------------------------------------------------------- window */
 
 function createWindow() {
   const saved = settings.get().window;
@@ -362,8 +354,6 @@ function attachWindowEvents() {
       return;
     }
     if (!isQuitting) {
-      // Closing without close-to-tray means quit; otherwise the tray would
-      // keep a process alive with no window left to show.
       isQuitting = true;
       persistSession();
       settings.flush();
@@ -391,8 +381,6 @@ const saveBounds = debounce(() => {
     },
   });
 }, 400);
-
-/* -------------------------------------------------------------- smoke test */
 
 async function runSmoke() {
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -467,8 +455,6 @@ async function runSmoke() {
   app.exit(0);
 }
 
-/* ----------------------------------------------------------------- tabs */
-
 function wireTabs() {
   tabs.on('state', (state) => {
     pushState(state);
@@ -508,8 +494,6 @@ function wireTabs() {
   });
 
   tabs.on('created', (tab) => {
-    // Re-inject hidden-element rules for every new document. dom-ready fires
-    // before the first paint of the page content.
     tab.view.webContents.on('dom-ready', () => hider?.apply(tab.view.webContents));
     tray?.refresh();
   });
@@ -570,12 +554,8 @@ function persistSession() {
         activeIndex: serialized.activeIndex,
       },
     });
-  } catch {
-    /* shutting down */
-  }
+  } catch {}
 }
-
-/* -------------------------------------------------------------- actions */
 
 function shortcutContext() {
   return {
@@ -780,15 +760,11 @@ async function resolveProfileUrl() {
         settings.setQuiet({ session: { profileUrl: href } });
         return href;
       }
-    } catch {
-      /* site not ready */
-    }
+    } catch {}
   }
 
   return 'https://www.tiktok.com/login';
 }
-
-/* ------------------------------------------------------------- global UI */
 
 function status(text, options = {}) {
   if (shellUi && !shellUi.isDestroyed()) {
@@ -853,18 +829,12 @@ function updateBadge(count) {
   }
 }
 
-/* --------------------------------------------------------------- updater */
-
 function notifyNative(title, body) {
   if (!Notification.isSupported()) return;
   try {
     new Notification({ title, body, icon: C.ASSETS.icon }).show();
-  } catch {
-    /* notifications disabled */
-  }
+  } catch {}
 }
-
-/* ------------------------------------------------------------ power/save */
 
 function syncPowerBlocker() {
   if (!settings) return;
@@ -934,8 +904,6 @@ function applyLoginItem() {
   }
 }
 
-/* ------------------------------------------------------------- shortcuts */
-
 function registerShortcutKeys() {
   globalShortcut.unregisterAll();
 
@@ -953,17 +921,13 @@ function registerShortcutKeys() {
     const bind = (accelerator, handler) => {
       try {
         globalShortcut.register(accelerator, handler);
-      } catch {
-        /* Chromium may own media keys already */
-      }
+      } catch {}
     };
     bind('MediaPlayPause', () => tabs?.mediaPlayPause());
     bind('MediaNextTrack', () => tabs?.mediaStep('right'));
     bind('MediaPreviousTrack', () => tabs?.mediaStep('left'));
   }
 }
-
-/* ------------------------------------------------------------------ ipc */
 
 function isTrusted(event) {
   return Boolean(event?.sender && trusted.has(event.sender.id));
@@ -1272,9 +1236,6 @@ function buildMacMenu() {
   ]);
 }
 
-/* ------------------------------------------------------------ deep links */
-
-/** Apply a scheme URL now, or hold it until the shell has restored tabs. */
 function captureDeepLink(argv) {
   if (!Array.isArray(argv)) return;
   const link = argv.find((arg) => typeof arg === 'string' && arg.startsWith('tiktok-desktop://'));
@@ -1298,12 +1259,8 @@ function handleDeepLink(argv) {
       const pathname = decodeURIComponent(url.pathname.replace(/^\/+/, ''));
       if (pathname) tabs.create(normalizeUrl(pathname), { activate: true });
     }
-  } catch {
-    /* malformed link */
-  }
+  } catch {}
 }
-
-/* --------------------------------------------------------------- cleanup */
 
 app.on('before-quit', () => {
   isQuitting = true;

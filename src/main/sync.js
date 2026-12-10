@@ -3,21 +3,6 @@
 const { net, app } = require('electron');
 const { semverGt } = require('./util');
 
-/**
- * TikTok ships new frontend bundles constantly. The shell loads the live site,
- * so upstream changes arrive on reload. This remote manifest is the lever that
- * forces that reload across installs, purges stale caches, and can flag a
- * minimum shell version when the site changes in a breaking way.
- *
- * compat.json:
- * {
- *   "epoch": 4,
- *   "reload": true,
- *   "purgeServiceWorkers": false,
- *   "message": "TikTok shipped a new player",
- *   "minShell": "1.2.0"
- * }
- */
 class Sync {
   constructor({ settings, ses, tabs, notify }) {
     this.settings = settings;
@@ -107,17 +92,13 @@ class Sync {
     if (manifest.purgeServiceWorkers) {
       try {
         await this.ses.clearStorageData({ storages: ['serviceworkers', 'cachestorage'] });
-      } catch {
-        /* best effort */
-      }
+      } catch {}
     }
 
     if (manifest.reload !== false) {
       try {
         await this.ses.clearCache();
-      } catch {
-        /* best effort */
-      }
+      } catch {}
       this.tabs.reloadAll({ hard: true });
     }
 

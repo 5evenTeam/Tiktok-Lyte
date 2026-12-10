@@ -125,9 +125,7 @@ class Updater {
     this.lastResult = payload;
     try {
       this.onStatus(payload);
-    } catch {
-      /* window gone */
-    }
+    } catch {}
   }
 }
 

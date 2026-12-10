@@ -1,23 +1,8 @@
 'use strict';
 
-/**
- * Persistent element hiding for the live site.
- *
- * TikTok's DOM is a moving target, so a rule is stored as a plain CSS selector
- * scoped to the origin and re-injected into every new document. The selector
- * picker prefers stable hooks (data-e2e, id, data-testid, aria-label) before
- * falling back to a tag:nth-of-type chain.
- */
-
 const MAX_RULES = 300;
 const MAX_SELECTOR = 500;
 
-/**
- * Built-in cleanup for TikTok's "Get App" / "Open app" / "Download app"
- * buttons. They carry no stable id or data-e2e, so the sweep matches the
- * visible label inside the top bar and hides the tooltip wrapper. A short
- * MutationObserver catches React re-renders without scanning the whole feed.
- */
 const APP_BUTTON_SCRIPT = `(() => {
   const label = /^(get|open|download)\\s+(the\\s+)?(tiktok\\s+)?app$|^get\\s+tiktok$/i;
   const sweep = () => {
@@ -63,7 +48,6 @@ class ElementHider {
     this.keys = new WeakMap();
   }
 
-  /** Valid rules, in storage order. Malformed entries are ignored. */
   entries() {
     const list = this.settings.get().hiddenElements;
     if (!Array.isArray(list)) return [];
@@ -92,7 +76,6 @@ class ElementHider {
       .join('\n');
   }
 
-  /** Replace the stylesheet for this document's origin, if any. */
   async apply(webContents) {
     if (!webContents || webContents.isDestroyed()) return;
     const previous = this.keys.get(webContents);
@@ -100,9 +83,7 @@ class ElementHider {
       this.keys.delete(webContents);
       try {
         await webContents.removeInsertedCSS(previous);
-      } catch {
-        /* navigation already dropped it */
-      }
+      } catch {}
     }
 
     let origin = null;
@@ -135,7 +116,6 @@ class ElementHider {
     for (const wc of targets) await this.apply(wc);
   }
 
-  /** Turn the element under the context-menu point into a persisted rule. */
   async hideAt(webContents, x, y) {
     if (!webContents || webContents.isDestroyed()) return null;
     const origin = originOf(this.#urlOf(webContents));
@@ -191,10 +171,6 @@ class ElementHider {
   }
 }
 
-/**
- * Runs inside the page. Returns { selector, label } or null when the point is
- * empty, covers most of the viewport, or cannot be addressed unambiguously.
- */
 function selectorScript(x, y) {
   return `(() => {
     const attrEscape = (value) => String(value).replace(/["\\\\]/g, (c) => '\\\\' + c);

@@ -9,7 +9,6 @@ const APP_NAME = 'TikTok Desktop';
 
 const PARTITION = 'persist:tiktok';
 
-/** Height of the shell chrome. The TikTok view starts below this line. */
 const TOPBAR_HEIGHT = 46;
 
 const HOME_URL = 'https://www.tiktok.com/foryou';

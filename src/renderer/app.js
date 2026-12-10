@@ -33,8 +33,6 @@ let statusTimer = null;
 
 document.body.dataset.platform = api.platform;
 
-/* ------------------------------------------------------------ placeholder */
-
 function buildDestinations() {
   const host = el('destinations');
   host.replaceChildren();
@@ -62,8 +60,6 @@ function buildDestinations() {
     host.append(button);
   }
 }
-
-/* ------------------------------------------------------------------ tabs */
 
 function renderTabs() {
   const strip = el('tabstrip');
@@ -134,8 +130,6 @@ function renderTabs() {
   }
 }
 
-/* ---------------------------------------------------------------- render */
-
 function render() {
   renderTabs();
 
@@ -171,8 +165,6 @@ function render() {
   }
 }
 
-/* --------------------------------------------------------------- address */
-
 function openAddress() {
   const active = state.tabs.find((tab) => tab.active);
   const input = el('address-input');
@@ -204,8 +196,6 @@ function submitAddress() {
   closeAddress(false);
   api.ui.focusView();
 }
-
-/* ------------------------------------------------------------------ find */
 
 function applyChrome() {
   const height = (fullscreen ? 0 : 46) + (findOpen ? 40 : 0);
@@ -242,8 +232,6 @@ function closeFind() {
   api.ui.focusView();
 }
 
-/* ---------------------------------------------------------------- status */
-
 function showStatus(payload) {
   const node = el('status');
   clearTimeout(statusTimer);
@@ -279,8 +267,6 @@ function showStatus(payload) {
     }, ttl);
   }
 }
-
-/* ----------------------------------------------------------------- wiring */
 
 el('newtab').addEventListener('click', () => api.ui.menuNewTab());
 el('menu').addEventListener('click', () => api.ui.menuApp());

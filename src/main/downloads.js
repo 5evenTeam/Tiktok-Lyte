@@ -5,11 +5,6 @@ const path = require('node:path');
 const { app, net, shell: electronShell } = require('electron');
 const { uniquePath, formatBytes, stamp } = require('./util');
 
-/**
- * Two download paths:
- *  1. Native `will-download` (file anchors, blob exports).
- *  2. Streamed fetch through the session (direct MP4 URLs that need referer).
- */
 class Downloader {
   constructor({ ses, settings, notify }) {
     this.ses = ses;
@@ -65,10 +60,6 @@ class Downloader {
     return electronShell.openPath(this.dir());
   }
 
-  /**
-   * Stream a direct media URL to disk with the session cookie jar and a TikTok
-   * referer. Needed for CDN URLs that 403 without context headers.
-   */
   saveUrl(url, { referer = 'https://www.tiktok.com/', filename = null } = {}) {
     if (!/^https?:/i.test(url)) {
       this.notify('This video is streamed from a blob and cannot be saved directly.');

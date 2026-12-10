@@ -1,12 +1,9 @@
-// Node ESM · generates the app, tray and badge icons. No dependencies.
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-
-/* ------------------------------------------------------------------ png */
 
 const CRC_TABLE = (() => {
   const table = new Uint32Array(256);
@@ -57,8 +54,6 @@ function encodePng(width, height, rgba) {
     chunk('IEND', Buffer.alloc(0)),
   ]);
 }
-
-/* --------------------------------------------------------------- shapes */
 
 function inRoundRect(x, y, x0, y0, x1, y1, r) {
   const dx = Math.max(x0 + r - x, 0, x - (x1 - r));
@@ -139,8 +134,6 @@ function render(size, layers, samples = 3) {
   return out;
 }
 
-/* ------------------------------------------------------------------ ico */
-
 function encodeIco(entries) {
   const header = Buffer.alloc(6);
   header.writeUInt16LE(0, 0);
@@ -165,8 +158,6 @@ function encodeIco(entries) {
 
   return Buffer.concat([header, ...directory, ...entries.map((entry) => entry.png)]);
 }
-
-/* ----------------------------------------------------------------- main */
 
 function save(relative, buffer) {
   const target = path.join(ROOT, relative);

@@ -1,10 +1,5 @@
 'use strict';
 
-/**
- * Keyboard map shared by every webContents in the app. Returns true when the
- * chord was consumed. `before-input-event` catches keys inside TikTok itself,
- * so shortcuts work while the feed has focus.
- */
 function createShortcutHandler(ctx) {
   const modKey = process.platform === 'darwin' ? 'meta' : 'control';
 

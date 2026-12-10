@@ -21,7 +21,6 @@ class TrayController {
     this.tray = new Tray(image.isEmpty() ? ICON_FALLBACK : image);
     this.tray.setToolTip('TikTok Desktop');
     if (process.platform === 'darwin') {
-      // Left click opens the menu on macOS; double click still restores.
       this.tray.on('click', () => this.tray.popUpContextMenu(this.#menu()));
     } else {
       this.tray.on('click', () => this.actions.toggleWindow());

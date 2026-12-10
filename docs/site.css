@@ -89,8 +89,6 @@ code {
   margin: 0 auto;
 }
 
-/* ------------------------------------------------------------------ top */
-
 .top {
   position: sticky;
   top: 0;
@@ -135,8 +133,6 @@ code {
 .nav a:hover {
   color: var(--text);
 }
-
-/* ---------------------------------------------------------------- buttons */
 
 .btn {
   display: inline-flex;
@@ -194,8 +190,6 @@ code {
   border-radius: 8px;
   font-size: 12.5px;
 }
-
-/* ------------------------------------------------------------------ hero */
 
 .hero {
   position: relative;
@@ -313,8 +307,6 @@ code {
   color: var(--muted-2);
   font-size: 11px;
 }
-
-/* ------------------------------------------------------------ window mock */
 
 .hero-visual {
   position: relative;
@@ -599,8 +591,6 @@ code {
   color: #9fe9e6;
 }
 
-/* -------------------------------------------------------------- sections */
-
 .section {
   padding: 92px 0;
 }
@@ -680,8 +670,6 @@ code {
   line-height: 1.65;
 }
 
-/* ----------------------------------------------------------------- steps */
-
 .steps {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -716,8 +704,6 @@ code {
   font-size: 13px;
   line-height: 1.7;
 }
-
-/* --------------------------------------------------------------- install */
 
 .install-grid {
   display: grid;
@@ -834,8 +820,6 @@ kbd {
   margin-top: 0;
 }
 
-/* -------------------------------------------------------------- download */
-
 .download {
   padding: 72px 0;
   border-top: 1px solid var(--line);
@@ -860,8 +844,6 @@ kbd {
   margin-top: 0;
   flex: none;
 }
-
-/* ----------------------------------------------------------------- foot */
 
 .foot {
   padding: 44px 0;
@@ -911,8 +893,6 @@ kbd {
 .foot nav a:hover {
   color: var(--text);
 }
-
-/* ------------------------------------------------------------- responsive */
 
 @media (max-width: 1000px) {
   .hero-grid {

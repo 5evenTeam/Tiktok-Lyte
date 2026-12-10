@@ -8,14 +8,11 @@ const { HOME_URL } = require('./constants');
 const DEBUG = process.argv.includes('--diag');
 const DEBUG_FILE = path.join(os.tmpdir(), 'tiktok-desktop-debug.log');
 
-/** Opt-in file log: run with --diag and read %TEMP%\\tiktok-desktop-debug.log */
 function debug(...args) {
   if (!DEBUG) return;
   try {
     fs.appendFileSync(DEBUG_FILE, `${new Date().toISOString()} ${args.map((arg) => String(arg)).join(' ')}\n`);
-  } catch {
-    /* diagnostics never break the app */
-  }
+  } catch {}
 }
 
 function debounce(fn, ms) {
@@ -88,7 +85,6 @@ function isAuthUrl(url) {
   return hostMatches(hostOf(url), AUTH_HOSTS);
 }
 
-/** Turn whatever the user typed into a URL. Plain words become a TikTok search. */
 function normalizeUrl(input) {
   const raw = String(input || '').trim();
   if (!raw) return HOME_URL;
@@ -97,14 +93,11 @@ function normalizeUrl(input) {
     try {
       const parsed = new URL(raw);
       if (parsed.protocol === 'http:' || parsed.protocol === 'https:') return parsed.href;
-    } catch {
-      /* malformed URL falls through to search */
-    }
+    } catch {}
   }
 
   if (/^(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(raw)) return `http://${raw}`;
 
-  // Any other scheme (file:, javascript:, data:) is not a navigation target.
   if (/^[a-z][a-z0-9+.-]*:/i.test(raw)) {
     return `https://www.tiktok.com/search?q=${encodeURIComponent(raw)}`;
   }
@@ -113,7 +106,6 @@ function normalizeUrl(input) {
   return `https://www.tiktok.com/search?q=${encodeURIComponent(raw)}`;
 }
 
-/** a > b for dotted versions. Non-numeric parts compare as strings. */
 function semverGt(a, b) {
   const pa = String(a || '0').split(/[.+-]/);
   const pb = String(b || '0').split(/[.+-]/);
@@ -157,7 +149,6 @@ function stamp() {
   return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
 }
 
-/** Cheap host check used by deep links and window-open handling. */
 function safeExternal(url) {
   try {
     const u = new URL(url);

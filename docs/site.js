@@ -38,6 +38,5 @@
       apply(urls, release.tag_name);
     })
     .catch(() => {
-      /* static links are already in the markup */
     });
 })();

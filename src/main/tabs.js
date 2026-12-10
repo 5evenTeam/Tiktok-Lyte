@@ -36,16 +36,12 @@ class Tabs extends EventEmitter {
     this.emitState = debounce(() => this.emit('state', this.state()), 60);
   }
 
-  /* ---------------------------------------------------------------- create */
-
   create(url = HOME_URL, { activate = true } = {}) {
     if (this.items.size >= MAX_TABS) {
       this.emit('notice', `Tab limit reached (${MAX_TABS}). Close one first.`);
       return null;
     }
 
-    // A restored session or a stale deep link must never smuggle file:// or a
-    // javascript: URL into a privileged tab. Only the live site and blank tabs.
     if (typeof url !== 'string' || (!/^https?:\/\//i.test(url) && url !== 'about:blank')) {
       url = HOME_URL;
     }
@@ -172,9 +168,7 @@ class Tabs extends EventEmitter {
         if (!this.items.has(tab.id) || wc.isDestroyed()) return;
         try {
           wc.reload();
-        } catch {
-          /* view torn down before the retry */
-        }
+        } catch {}
       }, 800);
     });
 
@@ -237,8 +231,6 @@ class Tabs extends EventEmitter {
       this.emit('context-menu', { tab, params });
     });
 
-    // Site-driven fullscreen (the player's own button) must hide the shell
-    // chrome too, otherwise the video sits under a 46px bar.
     wc.on('enter-html-full-screen', () => {
       tab.htmlFullscreen = true;
       this.emitState();
@@ -263,8 +255,6 @@ class Tabs extends EventEmitter {
       }
     });
   }
-
-  /* --------------------------------------------------------------- manage */
 
   get(id) {
     return this.items.get(id) || null;
@@ -320,9 +310,7 @@ class Tabs extends EventEmitter {
 
     try {
       tab.view.webContents.close();
-    } catch {
-      /* already gone */
-    }
+    } catch {}
 
     this.items.delete(id);
     this.order = this.order.filter((entry) => entry !== id);
@@ -368,9 +356,7 @@ class Tabs extends EventEmitter {
     try {
       if (hard) tab.view.webContents.reloadIgnoringCache();
       else tab.view.webContents.reload();
-    } catch {
-      /* view went away mid-reload */
-    }
+    } catch {}
   }
 
   stop(id = this.activeId) {
@@ -379,9 +365,7 @@ class Tabs extends EventEmitter {
     try {
       tab.view.webContents.stop();
       tab.loading = false;
-    } catch {
-      /* already stopped */
-    }
+    } catch {}
     this.emitState();
   }
 
@@ -411,8 +395,6 @@ class Tabs extends EventEmitter {
     }
   }
 
-  /* --------------------------------------------------------------- layout */
-
   setChromeHeight(height) {
     this.chromeHeight = clamp(Math.round(height), 0, 140);
     this.layout();
@@ -437,8 +419,6 @@ class Tabs extends EventEmitter {
   focusActive() {
     this.active?.view.webContents.focus();
   }
-
-  /* ----------------------------------------------------------------- mini */
 
   detachForMini(id) {
     const tab = this.items.get(id);
@@ -473,8 +453,6 @@ class Tabs extends EventEmitter {
     }
     this.emitState();
   }
-
-  /* ------------------------------------------------------------- features */
 
   setZoom(level) {
     const zoom = clamp(Number(level) || 0, -3, 4);
@@ -558,12 +536,8 @@ class Tabs extends EventEmitter {
     if (!tab) return;
     try {
       tab.view.webContents.stopFindInPage('clearSelection');
-    } catch {
-      /* no active find session */
-    }
+    } catch {}
   }
-
-  /* ---------------------------------------------------------------- state */
 
   state() {
     const tabs = this.order.map((id) => {
@@ -576,9 +550,7 @@ class Tabs extends EventEmitter {
         canBack = wc.navigationHistory.canGoBack();
         canForward = wc.navigationHistory.canGoForward();
         muted = wc.isAudioMuted();
-      } catch {
-        /* webContents gone */
-      }
+      } catch {}
       return {
         id: tab.id,
         title: tab.title,
@@ -613,8 +585,6 @@ class Tabs extends EventEmitter {
     };
   }
 
-  /* -------------------------------------------------------------- private */
-
   #attach(tab) {
     try {
       this.win.contentView.addChildView(tab.view);
@@ -628,9 +598,7 @@ class Tabs extends EventEmitter {
     try {
       this.win.contentView.removeChildView(view);
       debug('detach', view.webContents.id, 'children', this.win.contentView.children.length);
-    } catch {
-      /* not attached */
-    }
+    } catch {}
   }
 
   #pause(tab) {

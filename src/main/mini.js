@@ -16,10 +16,6 @@ const COMPACT_CSS = `
   video { max-height: calc(100vh - ${MINI_BAR}px) !important; }
 `;
 
-/**
- * Reparents the active WebContentsView into a small always-on-top window.
- * Nothing reloads, the video keeps playing, scroll position survives.
- */
 class MiniPlayer {
   constructor({ tabs, settings, notify, onWindow }) {
     this.tabs = tabs;
@@ -178,13 +174,10 @@ class MiniPlayer {
     this.tabId = null;
     try {
       win.destroy();
-    } catch {
-      /* already destroyed */
-    }
+    } catch {}
     if (tabId) this.tabs.attachFromMini(tabId);
   }
 
-  /** Strip the compact stylesheet from the page before the view returns. */
   #removeCompact() {
     const tab = this.tabs.get(this.tabId);
     const key = this.compactKey;
@@ -200,9 +193,7 @@ class MiniPlayer {
     if (!tab || !win || win.isDestroyed()) return;
     try {
       win.contentView.removeChildView(tab.view);
-    } catch {
-      /* already detached */
-    }
+    } catch {}
   }
 
   #handleClosed() {

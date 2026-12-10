@@ -1,4 +1,3 @@
-// Node ESM · launches the app with a hidden window, local tab and auto-exit.
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import path from 'node:path';
