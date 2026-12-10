@@ -7,10 +7,9 @@
   "type": "commonjs",
   "license": "MIT",
   "author": {
-    "name": "maneyhack",
-    "email": "ops@maneyhack.dev"
+    "name": "Parko"
   },
-  "homepage": "https://github.com/maneyhack/tiktok-desktop",
+  "homepage": "https://github.com/5evenTeam/tiktok-desktop",
   "scripts": {
     "start": "electron .",
     "dev": "electron . --dev",
