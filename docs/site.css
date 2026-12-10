@@ -752,11 +752,12 @@ code {
 .install-list li::before {
   content: counter(step, decimal-leading-zero);
   grid-column: 1;
-  grid-row: 1 / span 2;
+  grid-row: 1;
+  padding-top: 2px;
   color: #464652;
   font-family: "Cascadia Mono", Consolas, monospace;
   font-size: 11px;
-  line-height: 1.9;
+  line-height: 1.6;
 }
 
 .install-list strong {
