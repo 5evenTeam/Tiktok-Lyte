@@ -1,0 +1,7 @@
+{
+  "epoch": 7,
+  "reload": true,
+  "purgeServiceWorkers": false,
+  "message": "TikTok shipped a new player build. Tabs reloaded.",
+  "minShell": "1.0.0"
+}

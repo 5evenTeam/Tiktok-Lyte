@@ -1,0 +1,34 @@
+{
+  "name": "tiktok-desktop",
+  "productName": "TikTok Desktop",
+  "version": "1.0.0",
+  "description": "Native desktop port of TikTok. Live upstream web runtime, real tabs, mini player, downloads, tray, auto-update and remote sync.",
+  "main": "src/main/index.js",
+  "type": "commonjs",
+  "license": "MIT",
+  "author": {
+    "name": "maneyhack",
+    "email": "ops@maneyhack.dev"
+  },
+  "homepage": "https://github.com/maneyhack/tiktok-desktop",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "diag": "electron . --diag",
+    "smoke": "node scripts/smoke.mjs",
+    "icon": "node scripts/make-icon.mjs",
+    "dist": "npm run dist:nsis && npm run dist:portable",
+    "dist:nsis": "electron-builder --win nsis --x64",
+    "dist:portable": "electron-builder --win portable --x64",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  }
+}

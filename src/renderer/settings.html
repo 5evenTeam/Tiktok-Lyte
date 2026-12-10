@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'"
+    />
+    <title>Settings — TikTok Desktop</title>
+    <link rel="stylesheet" href="settings.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="head">
+        <div>
+          <h1>Settings</h1>
+          <p id="meta">TikTok Desktop</p>
+        </div>
+        <span class="pill" id="epoch">sync epoch 0</span>
+      </header>
+
+      <main class="content">
+        <section class="card">
+          <h2>Window &amp; startup</h2>
+
+          <label class="row">
+            <span class="label">Launch at login<em>Starts hidden in the tray</em></span>
+            <input type="checkbox" class="toggle" id="launchAtLogin" />
+          </label>
+
+          <label class="row">
+            <span class="label">Close to tray<em>X hides the window instead of quitting</em></span>
+            <input type="checkbox" class="toggle" id="closeToTray" />
+          </label>
+
+          <label class="row">
+            <span class="label">Always on top<em>Keep the main window above other apps</em></span>
+            <input type="checkbox" class="toggle" id="alwaysOnTop" />
+          </label>
+
+          <label class="row">
+            <span class="label">Keep display awake<em>While a window is visible and playing</em></span>
+            <input type="checkbox" class="toggle" id="keepAwake" />
+          </label>
+        </section>
+
+        <section class="card">
+          <h2>Playback &amp; input</h2>
+
+          <label class="row">
+            <span class="label">Media keys<em>Play/pause and next/previous where available</em></span>
+            <input type="checkbox" class="toggle" id="mediaKeys" />
+          </label>
+
+          <label class="row">
+            <span class="label">Pause background tabs<em>Only the active tab keeps playing</em></span>
+            <input type="checkbox" class="toggle" id="pauseBackgroundTabs" />
+          </label>
+
+          <label class="row">
+            <span class="label">Compact mini player<em>Hides site chrome in the mini window</em></span>
+            <input type="checkbox" class="toggle" id="miniCompactCss" />
+          </label>
+
+          <div class="row stacked">
+            <span class="label">Zoom<em id="zoom-label">100%</em></span>
+            <div class="slider-row">
+              <input type="range" id="zoom" min="-3" max="4" step="1" />
+              <button id="zoom-reset" class="ghost small">Reset</button>
+            </div>
+          </div>
+
+          <div class="row stacked">
+            <span class="label">Summon shortcut<em>Global hotkey to show or hide the window</em></span>
+            <input type="text" id="summonShortcut" spellcheck="false" placeholder="Control+Alt+T" />
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Page cleanup</h2>
+          <p class="card-note">
+            Right-click any button or element on a tiktok.com page and choose “Hide this element”.
+            Rules are stored per site and applied again on every load.
+          </p>
+
+          <div id="hidden-empty" class="card-note">Nothing hidden yet.</div>
+          <ul id="hidden-list" class="hidden-list"></ul>
+
+          <div class="row">
+            <span class="label">Hidden elements<em id="hidden-count">0 rules</em></span>
+            <button id="hidden-clear" class="ghost small">Clear all</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Downloads</h2>
+
+          <div class="row stacked">
+            <span class="label">Save location<em>Videos and images land here</em></span>
+            <div class="path-row">
+              <input type="text" id="downloadDir" readonly placeholder="Downloads\TikTok Desktop" />
+              <button id="choose-dir" class="ghost small">Choose</button>
+              <button id="open-dir" class="ghost small">Open</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>App updates</h2>
+
+          <div class="row stacked">
+            <span class="label">Update feed<em>Generic electron-updater endpoint</em></span>
+            <input type="url" id="update-feed" spellcheck="false" placeholder="https://updates.example.com/tiktok-desktop" />
+          </div>
+
+          <label class="row">
+            <span class="label">Automatic updates<em>Check on launch and on a timer</em></span>
+            <input type="checkbox" class="toggle" id="update-auto" />
+          </label>
+
+          <div class="row stacked">
+            <span class="label">Check interval<em>Hours between checks</em></span>
+            <input type="number" id="update-interval" min="1" max="72" step="1" class="narrow" />
+          </div>
+
+          <div class="row">
+            <span class="label" id="update-status">Not checked yet.</span>
+            <div class="actions-inline">
+              <button id="check-updates" class="ghost small">Check now</button>
+              <button id="install-update" class="primary small" hidden>Restart &amp; install</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Upstream sync</h2>
+          <p class="card-note">
+            The shell loads the live TikTok web runtime, so site changes arrive on reload. This manifest
+            forces cache-free reloads across installs and can flag a minimum shell version.
+          </p>
+
+          <div class="row stacked">
+            <span class="label">Manifest URL<em>compat.json</em></span>
+            <input type="url" id="sync-manifest" spellcheck="false" placeholder="https://updates.example.com/tiktok-desktop/compat.json" />
+          </div>
+
+          <label class="row">
+            <span class="label">Follow upstream<em>Check the manifest on a timer</em></span>
+            <input type="checkbox" class="toggle" id="sync-enabled" />
+          </label>
+
+          <div class="row stacked">
+            <span class="label">Check interval<em>Minutes between checks</em></span>
+            <input type="number" id="sync-interval" min="5" max="720" step="5" class="narrow" />
+          </div>
+
+          <div class="row">
+            <span class="label" id="sync-status">Idle.</span>
+            <button id="sync-now" class="ghost small">Sync now</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Maintenance</h2>
+
+          <div class="row">
+            <span class="label">Cache<em>Clear HTTP cache and hard-reload every tab</em></span>
+            <button id="clear-cache" class="ghost small">Clear &amp; reload</button>
+          </div>
+
+          <div class="row">
+            <span class="label">Data folder<em>settings.json and session storage</em></span>
+            <button id="open-data" class="ghost small">Open</button>
+          </div>
+
+          <div class="row">
+            <span class="label">Restart<em>Applies everything from a clean process</em></span>
+            <button id="relaunch" class="ghost small">Relaunch</button>
+          </div>
+        </section>
+      </main>
+
+      <footer class="foot">
+        <span id="note" class="note"></span>
+        <div class="actions">
+          <button id="reset" class="ghost danger">Reset all</button>
+          <button id="save" class="primary">Save changes</button>
+        </div>
+      </footer>
+    </div>
+
+    <script src="settings.js"></script>
+  </body>
+</html>

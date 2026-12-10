@@ -1,0 +1,87 @@
+:root {
+  --bar: 38px;
+  --line: #22222a;
+  --text: #ededf1;
+  --muted: #8b8b97;
+  --accent: #25f4ee;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  color: var(--text);
+  font-family: "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  user-select: none;
+}
+
+.mini-bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: var(--bar);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px 0 10px;
+  background: #0d0d11;
+  border-bottom: 1px solid var(--line);
+  -webkit-app-region: drag;
+}
+
+.mini-brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #d9d9e1;
+  font-size: 11.5px;
+  letter-spacing: 0.2px;
+}
+
+.mini-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  -webkit-app-region: no-drag;
+}
+
+.mini-btn {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: default;
+}
+
+.mini-btn:hover {
+  background: #1b1b22;
+  color: var(--text);
+}
+
+.mini-btn.on {
+  color: var(--accent);
+  background: rgba(37, 244, 238, 0.1);
+}
+
+.mini-btn.close:hover {
+  background: rgba(254, 44, 85, 0.18);
+  color: #ffd5dd;
+}
+
+.mini-body {
+  position: fixed;
+  inset: var(--bar) 0 0 0;
+  background: #000;
+}

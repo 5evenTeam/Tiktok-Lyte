@@ -1,0 +1,84 @@
+appId: dev.maneyhack.tiktokdesktop
+productName: TikTok Desktop
+copyright: Copyright (c) 2026 maneyhack
+
+protocols:
+  - name: TikTok Desktop
+    schemes:
+      - tiktok-desktop
+
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - src/**/*
+  - package.json
+  - "!**/*.map"
+  - "!**/.DS_Store"
+
+asar: true
+compression: maximum
+removePackageScripts: true
+
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch: [x64, arm64]
+    - target: portable
+      arch: [x64]
+  artifactName: ${productName}-${version}-${arch}.${ext}
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: TikTok Desktop
+  deleteAppDataOnUninstall: false
+  differentialPackage: true
+
+portable:
+  artifactName: ${productName}-${version}-portable.${ext}
+
+mac:
+  icon: build/icon.png
+  category: public.app-category.social-networking
+  target:
+    - target: dmg
+      arch: [x64, arm64]
+    - target: zip
+      arch: [x64, arm64]
+  artifactName: ${productName}-${version}-${arch}.${ext}
+  hardenedRuntime: true
+
+dmg:
+  contents:
+    - x: 130
+      y: 220
+    - x: 410
+      y: 220
+      type: link
+      path: /Applications
+
+linux:
+  icon: build/icon.png
+  category: Network
+  target:
+    - target: AppImage
+      arch: [x64]
+    - target: deb
+      arch: [x64]
+  artifactName: ${productName}-${version}-${arch}.${ext}
+  synopsis: TikTok on the desktop
+  desktop:
+    entry:
+      Name: TikTok Desktop
+      StartupWMClass: tiktok-desktop
+
+publish:
+  provider: generic
+  url: https://updates.maneyhack.dev/tiktok-desktop
