@@ -5,6 +5,8 @@ the site. It wraps the live TikTok web runtime in a hardened Electron shell with
 tabs, an always-on-top mini player, downloads, tray integration and two independent
 update channels.
 
+**Website:** https://5eveteam.github.io/tiktok-desktop/ · **Downloads:** https://github.com/5evenTeam/tiktok-desktop/releases
+
 The consequence: **when TikTok ships a new frontend, the app is already running it on the
 next reload.** No reverse engineering, no re-porting, no waiting for the wrapper to catch
 up. The sync manifest exists to push that reload across installs and flag breaking
