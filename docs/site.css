@@ -1003,6 +1003,14 @@ kbd {
 }
 
 @media (max-width: 460px) {
+  .brand {
+    font-size: 13px;
+  }
+
+  .brand span {
+    white-space: nowrap;
+  }
+
   .hero h1 {
     font-size: 44px;
   }
