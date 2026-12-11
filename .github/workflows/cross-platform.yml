@@ -47,7 +47,7 @@ jobs:
           if-no-files-found: error
 
   macos:
-    runs-on: macos-15
+    runs-on: macos-latest
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
     steps:
@@ -90,12 +90,25 @@ jobs:
       - name: Attach artifacts and merge checksums
         run: |
           set -euo pipefail
+          shopt -s nullglob
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" --title "$TAG" --generate-notes
           fi
-          gh release upload "$TAG" artifacts/*/* --clobber
-          mkdir -p merged
-          gh release download "$TAG" -p SHA256SUMS.txt -D merged || true
-          cat merged/SHA256SUMS.txt artifacts/*/SHA256SUMS-*.txt 2>/dev/null | sort -k2 | awk '!seen[$2]++' > merged/combined.txt
-          mv merged/combined.txt merged/SHA256SUMS.txt
-          gh release upload "$TAG" merged/SHA256SUMS.txt --clobber
+
+          files=(artifacts/*/*.dmg artifacts/*/*.zip artifacts/*/*.AppImage artifacts/*/*.deb artifacts/*/latest-linux.yml artifacts/*/latest-mac.yml)
+          test "${#files[@]}" -gt 0
+          gh release upload "$TAG" "${files[@]}" --clobber
+
+          # Fresh hashes win over any earlier entry for the same file name.
+          mkdir -p sums
+          cat artifacts/*/SHA256SUMS-*.txt > sums/new.txt
+          gh release download "$TAG" -p SHA256SUMS.txt -D sums || true
+          if [ -s sums/SHA256SUMS.txt ]; then
+            cat sums/new.txt sums/SHA256SUMS.txt
+          else
+            cat sums/new.txt
+          fi | awk 'NF && !seen[$2]++' > sums/unsorted.txt
+          sort -k2 sums/unsorted.txt > sums/SHA256SUMS.txt
+          gh release upload "$TAG" sums/SHA256SUMS.txt --clobber
+
+          gh release view "$TAG" --json assets --jq '.assets[].name' | sort
