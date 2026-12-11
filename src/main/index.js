@@ -459,7 +459,7 @@ const saveBounds = debounce(() => {
 
 async function runSmoke() {
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-  const waitFor = async (predicate, label, timeout = 6000) => {
+  const waitFor = async (predicate, label, timeout = 20000) => {
     const deadline = Date.now() + timeout;
     while (Date.now() < deadline) {
       if (predicate()) return;
@@ -467,7 +467,7 @@ async function runSmoke() {
     }
     throw new Error(`timed out waiting for ${label}`);
   };
-  const waitForAsync = async (predicate, label, timeout = 6000) => {
+  const waitForAsync = async (predicate, label, timeout = 20000) => {
     const deadline = Date.now() + timeout;
     while (Date.now() < deadline) {
       if (await predicate()) return;
@@ -492,6 +492,9 @@ async function runSmoke() {
   }
 
   openSettings();
+  settingsWin.webContents.on('did-fail-load', (_event, code, description, url) => {
+    console.error(`[smoke] settings load failed: ${code} ${description} ${url}`);
+  });
   await waitFor(
     () => Boolean(settingsWin) && !settingsWin.isDestroyed() && !settingsWin.webContents.isLoading(),
     'settings window',

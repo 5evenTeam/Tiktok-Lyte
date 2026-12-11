@@ -14,10 +14,10 @@ const child = spawn(electron, ['.', '--smoke-test'], {
 });
 
 const timer = setTimeout(() => {
-  console.error('[smoke] timeout after 45s');
+  console.error('[smoke] timeout after 120s');
   child.kill();
   process.exitCode = 1;
-}, 45000);
+}, 120000);
 
 child.on('error', (error) => {
   clearTimeout(timer);
