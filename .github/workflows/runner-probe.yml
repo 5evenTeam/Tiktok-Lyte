@@ -1,0 +1,22 @@
+name: runner-probe
+
+on:
+  workflow_dispatch:
+
+jobs:
+  macos15:
+    runs-on: macos-15
+    steps:
+      - run: uname -m && sw_vers
+  macoslatest:
+    runs-on: macos-latest
+    steps:
+      - run: uname -m && sw_vers
+  macos26:
+    runs-on: macos-26
+    steps:
+      - run: uname -m && sw_vers
+  macos15intel:
+    runs-on: macos-15-intel
+    steps:
+      - run: uname -m && sw_vers
