@@ -52,7 +52,7 @@
           <div class="hero-copy">
             <p class="eyebrow">
               <span class="dot" aria-hidden="true"></span>
-              Windows 10/11 · x64 · <span data-version>v1.0.1</span>
+              Windows · macOS · Linux · <span data-version>v1.0.1</span>
             </p>
             <h1>
               TikTok, on the<br />
@@ -83,10 +83,24 @@
               >
                 Portable .exe
               </a>
+              <a
+                class="btn ghost"
+                href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.1/TikTok.Lyte-1.0.1-arm64.dmg"
+                data-download="mac-arm64"
+              >
+                macOS .dmg
+              </a>
+              <a
+                class="btn ghost"
+                href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.1/TikTok.Lyte-1.0.1-x64.AppImage"
+                data-download="linux-appimage"
+              >
+                Linux AppImage
+              </a>
             </div>
 
             <p class="fine">
-              121 MB installer · unsigned, SmartScreen asks once · MIT licensed ·
+              Prebuilt for Windows, macOS and Linux · unsigned · MIT licensed ·
               <a href="https://github.com/5evenTeam/tiktok-desktop/releases" rel="noopener">all releases</a>
             </p>
 
@@ -286,17 +300,17 @@
       <section class="section" id="install">
         <div class="wrap install-grid">
           <div>
-            <p class="eyebrow">Windows 10/11 · x64</p>
+            <p class="eyebrow">Windows · macOS · Linux</p>
             <h2>Running in under a minute.</h2>
             <p class="section-lede">
-              Install once and the desktop app keeps itself current. No account setup, no
-              companion service, no browser extension.
+              Pick the precompiled build for your desktop. Every target is attached to the
+              latest release; no toolchain and no npm install.
             </p>
 
             <ol class="install-list">
               <li>
-                <strong>Download the installer</strong>
-                <span>or grab the portable exe if you'd rather not install.</span>
+                <strong>Download your build</strong>
+                <span>Windows installer or portable, macOS DMG, Linux AppImage or deb.</span>
               </li>
               <li>
                 <strong>Run it and log in</strong>
@@ -325,13 +339,45 @@
                 href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.1/TikTok.Lyte-1.0.1-portable.exe"
                 data-download="portable"
               >
-                Portable .exe
+                Windows portable
+              </a>
+              <a
+                class="btn ghost"
+                href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.1/TikTok.Lyte-1.0.1-arm64.dmg"
+                data-download="mac-arm64"
+              >
+                macOS Apple silicon
+              </a>
+              <a
+                class="btn ghost"
+                href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.1/TikTok.Lyte-1.0.1-x64.dmg"
+                data-download="mac-x64"
+              >
+                macOS Intel
+              </a>
+              <a
+                class="btn ghost"
+                href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.1/TikTok.Lyte-1.0.1-x64.AppImage"
+                data-download="linux-appimage"
+              >
+                Linux AppImage
+              </a>
+              <a
+                class="btn ghost"
+                href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.1/TikTok.Lyte-1.0.1-x64.deb"
+                data-download="linux-deb"
+              >
+                Linux .deb
               </a>
             </div>
 
             <p class="fine">
-              Builds are unsigned: SmartScreen will show “Unknown publisher”. Choose
-              <em>More info → Run anyway</em>. The source is on
+              Windows: SmartScreen shows “Unknown publisher”; choose
+              <em>More info → Run anyway</em>. macOS: the build is unsigned; right-click the
+              app and choose <em>Open</em>, or run
+              <code>xattr -dr com.apple.quarantine "/Applications/TikTok Lyte.app"</code>.
+              Linux: <code>chmod +x</code> the AppImage and run it; without FUSE use
+              <code>--appimage-extract-and-run</code>. The source is on
               <a href="https://github.com/5evenTeam/tiktok-desktop" rel="noopener">GitHub</a>.
             </p>
           </div>
@@ -358,7 +404,7 @@
           <div>
             <h2>Take the desktop with you.</h2>
             <p class="section-lede">
-              Version <span data-version>v1.0.1</span> · NSIS installer and portable exe · no
+              Version <span data-version>v1.0.1</span> · Windows, macOS and Linux builds · no
               account, no telemetry.
             </p>
           </div>
@@ -368,14 +414,21 @@
               href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.1/TikTok.Lyte-1.0.1-x64.exe"
               data-download="installer"
             >
-              Download installer
+              Windows
             </a>
             <a
               class="btn ghost"
-              href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.1/TikTok.Lyte-1.0.1-portable.exe"
-              data-download="portable"
+              href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.1/TikTok.Lyte-1.0.1-arm64.dmg"
+              data-download="mac-arm64"
             >
-              Portable build
+              macOS
+            </a>
+            <a
+              class="btn ghost"
+              href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.1/TikTok.Lyte-1.0.1-x64.AppImage"
+              data-download="linux-appimage"
+            >
+              Linux
             </a>
           </div>
         </div>

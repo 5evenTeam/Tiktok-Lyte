@@ -4,9 +4,23 @@
   const repo = '5evenTeam/tiktok-desktop';
   const fallbackTag = 'v1.0.1';
   const fallbackVersion = fallbackTag.replace(/^v/, '');
+  const base = `https://github.com/${repo}/releases/download/${fallbackTag}`;
   const fallback = {
-    installer: `https://github.com/${repo}/releases/download/${fallbackTag}/TikTok.Lyte-${fallbackVersion}-x64.exe`,
-    portable: `https://github.com/${repo}/releases/download/${fallbackTag}/TikTok.Lyte-${fallbackVersion}-portable.exe`,
+    installer: `${base}/TikTok.Lyte-${fallbackVersion}-x64.exe`,
+    portable: `${base}/TikTok.Lyte-${fallbackVersion}-portable.exe`,
+    'mac-arm64': `${base}/TikTok.Lyte-${fallbackVersion}-arm64.dmg`,
+    'mac-x64': `${base}/TikTok.Lyte-${fallbackVersion}-x64.dmg`,
+    'linux-appimage': `${base}/TikTok.Lyte-${fallbackVersion}-x64.AppImage`,
+    'linux-deb': `${base}/TikTok.Lyte-${fallbackVersion}-x64.deb`,
+  };
+
+  const suffixes = {
+    installer: '-x64.exe',
+    portable: '-portable.exe',
+    'mac-arm64': '-arm64.dmg',
+    'mac-x64': '-x64.dmg',
+    'linux-appimage': '-x64.AppImage',
+    'linux-deb': '-x64.deb',
   };
 
   const apply = (urls, tag) => {
@@ -30,12 +44,11 @@
     .then((response) => (response.ok ? response.json() : null))
     .then((release) => {
       if (!release || !Array.isArray(release.assets)) return;
-      const find = (suffix) => release.assets.find((asset) => asset.name.endsWith(suffix));
       const urls = {};
-      const installer = find('-x64.exe');
-      const portable = find('-portable.exe');
-      if (installer) urls.installer = installer.browser_download_url;
-      if (portable) urls.portable = portable.browser_download_url;
+      for (const [kind, suffix] of Object.entries(suffixes)) {
+        const asset = release.assets.find((item) => item.name.endsWith(suffix));
+        if (asset) urls[kind] = asset.browser_download_url;
+      }
       apply(urls, release.tag_name);
     })
     .catch(() => {

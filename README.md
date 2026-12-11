@@ -16,6 +16,47 @@ Not affiliated with TikTok Ltd.
 
 ---
 
+## Prebuilt downloads
+
+Every release carries precompiled desktop builds; a toolchain is only needed to modify
+the app. Grab the asset for your platform from
+[Releases](https://github.com/5evenTeam/tiktok-desktop/releases/latest):
+
+| Platform | Asset |
+|---|---|
+| Windows 10/11 x64 | `TikTok.Lyte-1.0.1-x64.exe` (NSIS) or `TikTok.Lyte-1.0.1-portable.exe` |
+| macOS Apple silicon | `TikTok.Lyte-1.0.1-arm64.dmg` |
+| macOS Intel | `TikTok.Lyte-1.0.1-x64.dmg` |
+| Linux x64 | `TikTok.Lyte-1.0.1-x64.AppImage` or `TikTok.Lyte-1.0.1-x64.deb` |
+
+macOS builds are unsigned. Right-click the app and choose **Open**, or clear the
+quarantine flag:
+
+```bash
+xattr -dr com.apple.quarantine "/Applications/TikTok Lyte.app"
+```
+
+Linux AppImages need FUSE on most distributions:
+
+```bash
+chmod +x TikTok.Lyte-1.0.1-x64.AppImage
+./TikTok.Lyte-1.0.1-x64.AppImage
+# No FUSE:
+./TikTok.Lyte-1.0.1-x64.AppImage --appimage-extract-and-run
+```
+
+Debian/Ubuntu:
+
+```bash
+sudo apt install ./TikTok.Lyte-1.0.1-x64.deb
+```
+
+The update channel publishes `latest.yml`, `latest-linux.yml` and `latest-mac.yml` beside
+the artifacts, so installed Windows, AppImage/deb and macOS builds all see the same
+version.
+
+---
+
 ## Features
 
 | Area | What you get |
@@ -58,8 +99,8 @@ exits 0. Use it in CI. It needs an interactive desktop session.
 `npm run diag` (or `npm start -- --diag`) writes a load/layout log to
 `%TEMP%\tiktok-lyte-debug.log` (or `/tmp/...`).
 
-Requires Node 20+ and a machine with a desktop session. First launch triggers a Windows
-Firewall prompt because Chromium opens its own sockets — allow it.
+Requires Node 20+ and a machine with a desktop session. On Windows, first launch triggers
+a firewall prompt because Chromium opens its own sockets — allow it.
 
 ---
 
@@ -79,13 +120,25 @@ TikTok.Lyte-1.0.1-x64.exe           NSIS installer
 TikTok.Lyte-1.0.1-portable.exe      portable single-file exe
 latest.yml                          electron-updater feed metadata
 TikTok.Lyte-1.0.1-x64.exe.blockmap  differential update map
+
+TikTok.Lyte-1.0.1-arm64.dmg         macOS Apple silicon
+TikTok.Lyte-1.0.1-x64.dmg           macOS Intel
+TikTok.Lyte-1.0.1-arm64.zip         macOS update archive
+TikTok.Lyte-1.0.1-x64.zip           macOS update archive
+latest-mac.yml                      macOS updater feed metadata
+
+TikTok.Lyte-1.0.1-x64.AppImage      Linux AppImage
+TikTok.Lyte-1.0.1-x64.deb           Debian/Ubuntu package
+latest-linux.yml                    Linux updater feed metadata
 ```
 
 Artifact names use dots so the local build, GitHub release URLs, Pages download links
-and the updater feed all resolve to the same file. Releases are built by
-`.github/workflows/release.yml`; pushes and pull requests run
-`.github/workflows/ci.yml`. `WINDOWS_CERTIFICATE` and `WINDOWS_CERTIFICATE_PASSWORD`
-repository secrets enable Authenticode signing without changing the build command.
+and the updater feed all resolve to the same file. Windows builds come from
+`.github/workflows/release.yml`; `.github/workflows/cross-platform.yml` builds and
+attaches the macOS and Linux assets, with smoke tests on both runners. Pushes and pull
+requests run `.github/workflows/ci.yml`. `WINDOWS_CERTIFICATE` and
+`WINDOWS_CERTIFICATE_PASSWORD` repository secrets enable Authenticode signing without
+changing the build command.
 
 Icons are generated from `scripts/make-icon.mjs` (`npm run icon`) into `src/assets/`
 and `build/`.
