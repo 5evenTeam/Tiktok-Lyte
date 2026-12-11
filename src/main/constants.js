@@ -4,7 +4,7 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..', '..');
 
-const APP_ID = 'dev.maneyhack.tiktoklyte';
+const APP_ID = 'io.github.5eventeam.tiktoklyte';
 const APP_NAME = 'TikTok Lyte';
 
 const PARTITION = 'persist:tiktok';
@@ -36,6 +36,7 @@ const DESTINATIONS = [
 ];
 
 const DEFAULT_SETTINGS = {
+  schema: 2,
   zoom: 0,
   alwaysOnTop: false,
   closeToTray: true,
@@ -47,14 +48,15 @@ const DEFAULT_SETTINGS = {
   hiddenElements: [],
   summonShortcut: 'Control+Alt+T',
   downloadDir: '',
+  clipboard: 'ask',
   update: {
-    feedUrl: 'https://updates.maneyhack.dev/tiktok-lyte',
+    feedUrl: 'https://github.com/5evenTeam/tiktok-desktop/releases/latest/download/',
     auto: true,
     intervalHours: 4,
   },
   sync: {
     enabled: true,
-    manifestUrl: 'https://updates.maneyhack.dev/tiktok-lyte/compat.json',
+    manifestUrl: 'https://5eventeam.github.io/tiktok-desktop/compat.json',
     intervalMinutes: 30,
     epoch: 0,
   },

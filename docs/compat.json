@@ -1,0 +1,7 @@
+{
+  "epoch": 0,
+  "reload": true,
+  "purgeServiceWorkers": false,
+  "message": "TikTok Lyte is tracking the live TikTok web build.",
+  "minShell": "1.0.1"
+}

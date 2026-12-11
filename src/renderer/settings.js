@@ -42,6 +42,7 @@ function fill(snapshot) {
   updateZoomLabel();
   $('summonShortcut').value = s.summonShortcut || '';
   $('downloadDir').value = s.downloadDir || '';
+  $('clipboard').value = ['ask', 'allow', 'block'].includes(s.clipboard) ? s.clipboard : 'ask';
 
   $('update-feed').value = s.update?.feedUrl || '';
   $('update-auto').checked = Boolean(s.update?.auto);
@@ -74,6 +75,7 @@ function collect() {
     zoom: Number($('zoom').value) || 0,
     summonShortcut: $('summonShortcut').value.trim(),
     downloadDir: $('downloadDir').value.trim(),
+    clipboard: $('clipboard').value,
     update: {
       feedUrl: $('update-feed').value.trim(),
       auto: $('update-auto').checked,

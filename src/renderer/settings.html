@@ -93,6 +93,23 @@
         </section>
 
         <section class="card">
+          <h2>Privacy &amp; permissions</h2>
+          <p class="card-note">
+            TikTok and supported sign-in pages can ask to read the clipboard. Nothing is granted
+            silently: the default shows a native prompt for every request.
+          </p>
+
+          <div class="row stacked">
+            <span class="label">Clipboard access<em>Applies to TikTok and sign-in origins</em></span>
+            <select id="clipboard">
+              <option value="ask">Ask every time</option>
+              <option value="allow">Always allow</option>
+              <option value="block">Always block</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="card">
           <h2>Downloads</h2>
 
           <div class="row stacked">
@@ -107,10 +124,14 @@
 
         <section class="card">
           <h2>App updates</h2>
+          <p class="card-note">
+            Installed builds update in place. Portable builds update by downloading a new
+            portable exe from the releases page.
+          </p>
 
           <div class="row stacked">
-            <span class="label">Update feed<em>Generic electron-updater endpoint</em></span>
-            <input type="url" id="update-feed" spellcheck="false" placeholder="https://updates.example.com/tiktok-lyte" />
+            <span class="label">Update feed<em>GitHub Releases latest.yml or a compatible host</em></span>
+            <input type="url" id="update-feed" spellcheck="false" placeholder="https://github.com/5evenTeam/tiktok-desktop/releases/latest/download/" />
           </div>
 
           <label class="row">
@@ -141,7 +162,7 @@
 
           <div class="row stacked">
             <span class="label">Manifest URL<em>compat.json</em></span>
-            <input type="url" id="sync-manifest" spellcheck="false" placeholder="https://updates.example.com/tiktok-lyte/compat.json" />
+            <input type="url" id="sync-manifest" spellcheck="false" placeholder="https://5eventeam.github.io/tiktok-desktop/compat.json" />
           </div>
 
           <label class="row">

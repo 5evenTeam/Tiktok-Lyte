@@ -1,6 +1,6 @@
-appId: dev.maneyhack.tiktoklyte
+appId: io.github.5eventeam.tiktoklyte
 productName: TikTok Lyte
-copyright: Copyright (c) 2026 maneyhack
+copyright: Copyright (c) 2026 5evenTeam
 
 protocols:
   - name: TikTok Lyte
@@ -28,7 +28,7 @@ win:
       arch: [x64, arm64]
     - target: portable
       arch: [x64]
-  artifactName: ${productName}-${version}-${arch}.${ext}
+  artifactName: TikTok.Lyte-${version}-${arch}.${ext}
 
 nsis:
   oneClick: false
@@ -42,7 +42,7 @@ nsis:
   differentialPackage: true
 
 portable:
-  artifactName: ${productName}-${version}-portable.${ext}
+  artifactName: TikTok.Lyte-${version}-portable.${ext}
 
 mac:
   icon: build/icon.png
@@ -52,7 +52,7 @@ mac:
       arch: [x64, arm64]
     - target: zip
       arch: [x64, arm64]
-  artifactName: ${productName}-${version}-${arch}.${ext}
+  artifactName: TikTok.Lyte-${version}-${arch}.${ext}
   hardenedRuntime: true
 
 dmg:
@@ -72,7 +72,7 @@ linux:
       arch: [x64]
     - target: deb
       arch: [x64]
-  artifactName: ${productName}-${version}-${arch}.${ext}
+  artifactName: TikTok.Lyte-${version}-${arch}.${ext}
   synopsis: TikTok on the desktop
   desktop:
     entry:
@@ -81,4 +81,4 @@ linux:
 
 publish:
   provider: generic
-  url: https://updates.maneyhack.dev/tiktok-lyte
+  url: https://github.com/5evenTeam/tiktok-desktop/releases/latest/download/

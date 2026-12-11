@@ -1,0 +1,62 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Configure signing
+        shell: pwsh
+        env:
+          WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: |
+          if ($env:WINDOWS_CERTIFICATE) {
+            "CSC_LINK=$env:WINDOWS_CERTIFICATE" | Out-File -FilePath $env:GITHUB_ENV -Append
+            "CSC_KEY_PASSWORD=$env:WINDOWS_CERTIFICATE_PASSWORD" | Out-File -FilePath $env:GITHUB_ENV -Append
+          }
+      - run: npm run audit
+      - name: Syntax check
+        shell: pwsh
+        run: |
+          $failed = $false
+          Get-ChildItem src, scripts -Recurse | Where-Object { $_.Extension -in '.js', '.mjs' } | ForEach-Object {
+            node --check $_.FullName
+            if ($LASTEXITCODE -ne 0) { $failed = $true }
+          }
+          if ($failed) { exit 1 }
+      - run: npm run smoke
+      - name: Signing status
+        shell: pwsh
+        run: |
+          if ($env:CSC_LINK) { Write-Host 'Code signing certificate present.' }
+          else { Write-Host '::warning::WINDOWS_CERTIFICATE is not set; artifacts are unsigned.' }
+      - run: npm run dist
+      - name: Checksums
+        shell: pwsh
+        run: |
+          $lines = Get-ChildItem release -File | Where-Object { $_.Name -eq 'latest.yml' -or $_.Extension -in '.exe', '.blockmap' } | Sort-Object Name | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$hash  $($_.Name)"
+          }
+          $lines | Set-Content release/SHA256SUMS.txt -Encoding ascii
+      - name: Publish
+        shell: pwsh
+        run: |
+          $assets = Get-ChildItem release -File | Where-Object { $_.Name -eq 'latest.yml' -or $_.Extension -in '.exe', '.blockmap' } | ForEach-Object { $_.FullName }
+          $assets += (Resolve-Path release/SHA256SUMS.txt).Path
+          gh release create $env:GITHUB_REF_NAME @assets --title "TikTok Lyte $env:GITHUB_REF_NAME" --generate-notes

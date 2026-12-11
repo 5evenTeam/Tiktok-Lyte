@@ -25,7 +25,8 @@ class Settings extends EventEmitter {
   constructor(file) {
     super();
     this.file = file;
-    this.data = merge(DEFAULT_SETTINGS, this.#read());
+    this.stored = this.#read();
+    this.data = merge(DEFAULT_SETTINGS, this.stored);
     this.saveSoon = debounce(() => this.flush(), 250);
   }
 
@@ -39,6 +40,10 @@ class Settings extends EventEmitter {
 
   get() {
     return this.data;
+  }
+
+  getStored() {
+    return this.stored;
   }
 
   getFile() {

@@ -12,6 +12,7 @@ class Updater {
     this.busy = false;
     this.lastResult = null;
     this.initialized = false;
+    this.portable = Boolean(process.env.PORTABLE_EXECUTABLE_DIR || process.env.PORTABLE_EXECUTABLE_FILE);
   }
 
   init() {
@@ -20,6 +21,14 @@ class Updater {
 
     if (!app.isPackaged) {
       this.lastResult = { state: 'dev', message: 'Updates are disabled in a development build.' };
+      return;
+    }
+
+    if (this.portable) {
+      this.lastResult = {
+        state: 'manual',
+        message: 'Portable build: download the current portable exe to update.',
+      };
       return;
     }
 
@@ -91,6 +100,14 @@ class Updater {
   async check({ manual = false } = {}) {
     if (!app.isPackaged) {
       const result = { state: 'dev', message: 'Updates are disabled in a development build.' };
+      this.lastResult = result;
+      return result;
+    }
+    if (this.portable) {
+      const result = {
+        state: 'manual',
+        message: 'Portable build: download the current portable exe to update.',
+      };
       this.lastResult = result;
       return result;
     }

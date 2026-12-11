@@ -32,7 +32,7 @@ Not affiliated with TikTok Ltd.
 | Badge | Unread count parsed from tab titles, shown on the taskbar overlay and in the tab strip |
 | Media keys | Play/pause and next/previous where the OS exposes them |
 | Shortcuts | Full keyboard map, works while the TikTok page has focus |
-| Updates | `electron-updater` for the shell, remote `compat.json` epoch for upstream sync |
+| Updates | `electron-updater` from GitHub Releases for the shell, remote `compat.json` epoch for upstream sync |
 | Deep links | `tiktok-lyte://open?url=...`, single-instance aware |
 | Platform | Windows 11, macOS (dmg/zip), Linux (AppImage/deb) |
 
@@ -75,14 +75,17 @@ npm run dist:linux
 Artifacts land in `release/`:
 
 ```
-TikTok Lyte-1.0.0-x64.exe           NSIS installer
-TikTok Lyte-1.0.0-portable.exe      portable single-file exe
+TikTok.Lyte-1.0.1-x64.exe           NSIS installer
+TikTok.Lyte-1.0.1-portable.exe      portable single-file exe
 latest.yml                          electron-updater feed metadata
-TikTok Lyte-1.0.0-x64.exe.blockmap  differential update map
+TikTok.Lyte-1.0.1-x64.exe.blockmap  differential update map
 ```
 
-GitHub rewrites spaces in uploaded asset names to dots, so release URLs use
-`TikTok.Lyte-1.0.0-x64.exe` while the local build keeps spaces.
+Artifact names use dots so the local build, GitHub release URLs, Pages download links
+and the updater feed all resolve to the same file. Releases are built by
+`.github/workflows/release.yml`; pushes and pull requests run
+`.github/workflows/ci.yml`. `WINDOWS_CERTIFICATE` and `WINDOWS_CERTIFICATE_PASSWORD`
+repository secrets enable Authenticode signing without changing the build command.
 
 Icons are generated from `scripts/make-icon.mjs` (`npm run icon`) into `src/assets/`
 and `build/`.
@@ -156,21 +159,26 @@ queued.
 
 ## Update channels
 
-### 1. Shell updates — `electron-updater`
+### 1. Shell updates — GitHub Releases
 
-The app checks a generic feed on launch and every N hours (default 4). A build publishes
-`latest.yml`, the installer and the blockmap to the feed URL. `electron-builder.yml` ships
-the default URL; it is editable in Settings.
+The app reads `latest.yml` from this repository's latest GitHub release:
 
 ```
-https://updates.example.com/tiktok-lyte/latest.yml
+https://github.com/5evenTeam/tiktok-desktop/releases/latest/download/
 ```
 
-`npm run dist` produces the artifacts. Upload them; the app downloads in the background
-and installs on restart. Unsigned builds still update; signing only affects trust prompts.
+`electron-builder.yml` ships that URL; it is editable in Settings. `npm run dist` writes
+`latest.yml`, the NSIS installer, the portable exe and the blockmap. Upload them to a
+release; the app downloads in the background and installs on restart. electron-updater
+verifies the SHA-512 in `latest.yml`, and GitHub serves the assets over HTTPS.
 
 The NSIS install updates in place. The portable exe does not self-replace (the running
 file is locked); ship a new portable next to the installer and let those users download it.
+
+CI signs Windows artifacts when `WINDOWS_CERTIFICATE` and
+`WINDOWS_CERTIFICATE_PASSWORD` are configured. Without a certificate the build is
+unsigned and SmartScreen appears once; the release notes publish SHA-256 hashes so the
+download can be checked independently.
 
 ### 2. Upstream sync — `compat.json`
 
@@ -178,7 +186,13 @@ TikTok changes its frontend without notice. Since the shell loads the live site,
 is usually enough. The manifest lets you force that across every install at once, purge
 stale service workers, and require a minimum shell version when the DOM contract breaks.
 
-`docs/compat.example.json`:
+The live manifest is `docs/compat.json`, served at:
+
+```
+https://5eventeam.github.io/tiktok-desktop/compat.json
+```
+
+`docs/compat.example.json` shows the shape:
 
 ```json
 {
@@ -186,7 +200,7 @@ stale service workers, and require a minimum shell version when the DOM contract
   "reload": true,
   "purgeServiceWorkers": false,
   "message": "TikTok shipped a new player build. Tabs reloaded.",
-  "minShell": "1.0.0"
+  "minShell": "1.0.1"
 }
 ```
 
@@ -201,8 +215,19 @@ stale service workers, and require a minimum shell version when the DOM contract
 Checks run at launch and every 30 minutes (configurable). ETag is honoured. Invalid JSON
 or a missing URL is ignored silently; `Sync now` in Settings reports the error.
 
-Point `sync.manifestUrl` at your own static host, or leave the placeholder — the app keeps
-working without it.
+Point `sync.manifestUrl` at your own static host, or clear it to disable checks. The
+manifest is parsed as data only; it cannot execute code or install files.
+
+### Supply-chain notes
+
+- The default update feed is this repository's GitHub release, not a personal or workspace
+  domain. Repository access, release publishing and CI share one GitHub organization.
+- The compat manifest can clear HTTP cache/service workers and reload tabs. It cannot run
+  JavaScript, read local files or install an executable.
+- Package metadata, installer metadata, LICENSE and the About dialog all identify
+  `5evenTeam`; there is no separate author identity.
+- Releases are built from tagged commits by `.github/workflows/release.yml`. The workflow
+  runs the audit, smoke test and packaging before publishing.
 
 ---
 
@@ -258,8 +283,8 @@ reparented and focused.
 macOS uses `~/Library/Application Support/TikTok Lyte`, Linux `~/.config/TikTok Lyte`.
 
 Settings applies on save: zoom, always-on-top, launch at login, media keys, background-tab
-pausing, mini compact CSS, download folder, update feed/interval, sync manifest/interval.
-Reset-all preserves login and tabs.
+pausing, mini compact CSS, download folder, clipboard policy, update feed/interval, sync
+manifest/interval. Reset-all preserves login and tabs.
 
 ---
 
@@ -269,15 +294,17 @@ Reset-all preserves login and tabs.
 - The TikTok page has **no preload** and no IPC surface. Only the local shell and settings
   windows have the bridge.
 - Every IPC handler verifies the sender's `webContents` id against a trusted set.
-- Permissions are allowlisted (media, notifications, fullscreen, clipboard, pointer lock)
-  and restricted to TikTok or auth-provider origins; everything else is denied.
+- Permissions are allowlisted (media, notifications, fullscreen, clipboard write, pointer
+  lock) and restricted to TikTok or auth-provider origins; everything else is denied.
+- Clipboard reads are never granted silently. The default is a native Allow once / Block
+  prompt; Settings can pin the answer to Ask every time, Always allow or Always block.
 - External navigation opens in the system browser. Only TikTok and auth-provider hosts stay
   in-app. `file://` top-level navigation is blocked.
 - The shell carries a strict CSP; it never loads remote script. Diagnostics are opt-in.
 - User agent strips the Electron token so the site receives a normal Chrome UA.
 
-No remote code is fetched into the privileged process. The only remote data is the update
-feed and the JSON sync manifest.
+No remote code is fetched into the privileged process. The only remote data is the
+electron-updater feed, the JSON sync manifest and the Pages site assets.
 
 ---
 
@@ -296,7 +323,9 @@ feed and the JSON sync manifest.
 - **The sync manifest is a reload lever, not a compatibility layer.** If TikTok changes
   its login or player contract in a way the shell itself breaks, ship a shell update and
   set `minShell`.
-- Unsigned Windows builds show SmartScreen; signed builds show the publisher.
+- Windows builds are unsigned until the release workflow receives a code-signing
+  certificate. SmartScreen shows once; the source and SHA-256 hashes are published for
+  independent verification.
 
 ---
 

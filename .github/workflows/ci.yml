@@ -1,0 +1,46 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run audit
+      - name: Syntax check
+        shell: pwsh
+        run: |
+          $failed = $false
+          Get-ChildItem src, scripts -Recurse | Where-Object { $_.Extension -in '.js', '.mjs' } | ForEach-Object {
+            node --check $_.FullName
+            if ($LASTEXITCODE -ne 0) { $failed = $true }
+          }
+          if ($failed) { exit 1 }
+      - run: npm run smoke
+      - run: npm run dist
+      - name: Checksums
+        shell: pwsh
+        run: |
+          $lines = Get-ChildItem release -File | Where-Object { $_.Name -eq 'latest.yml' -or $_.Extension -in '.exe', '.blockmap' } | Sort-Object Name | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$hash  $($_.Name)"
+          }
+          $lines | Set-Content release/SHA256SUMS.txt -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tiktok-lyte-windows
+          path: |
+            release/*.exe
+            release/latest.yml
+            release/*.blockmap
+            release/SHA256SUMS.txt

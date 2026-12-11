@@ -1,22 +1,31 @@
 {
   "name": "tiktok-lyte",
   "productName": "TikTok Lyte",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Native desktop port of TikTok. Live upstream web runtime, real tabs, mini player, downloads, tray, auto-update and remote sync.",
   "main": "src/main/index.js",
   "type": "commonjs",
   "license": "MIT",
   "author": {
-    "name": "Parko"
+    "name": "5evenTeam",
+    "url": "https://github.com/5evenTeam"
   },
   "homepage": "https://github.com/5evenTeam/tiktok-desktop",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/5evenTeam/tiktok-desktop.git"
+  },
+  "bugs": {
+    "url": "https://github.com/5evenTeam/tiktok-desktop/issues"
+  },
   "scripts": {
     "start": "electron .",
     "dev": "electron . --dev",
     "diag": "electron . --diag",
     "smoke": "node scripts/smoke.mjs",
+    "audit": "node scripts/audit.mjs",
     "icon": "node scripts/make-icon.mjs",
-    "dist": "npm run dist:nsis && npm run dist:portable",
+    "dist": "electron-builder --win nsis portable --x64 --publish never",
     "dist:nsis": "electron-builder --win nsis --x64",
     "dist:portable": "electron-builder --win portable --x64",
     "dist:win": "electron-builder --win",

@@ -44,7 +44,6 @@ const ALLOWED_PERMISSIONS = new Set([
   'media',
   'notifications',
   'fullscreen',
-  'clipboard-read',
   'clipboard-sanitized-write',
   'pointerLock',
   'keyboardLock',
@@ -69,6 +68,7 @@ let shellReady = false;
 let powerId = null;
 let pendingUpdate = null;
 let pendingDeepLink = null;
+let clipboardPrompt = null;
 
 const find = { open: false, text: '', requestId: 0 };
 
@@ -127,6 +127,7 @@ async function main() {
   await app.whenReady();
 
   settings = new Settings(path.join(app.getPath('userData'), 'settings.json'));
+  migrateSettings();
 
   configureSessionProduct();
 
@@ -247,6 +248,60 @@ async function main() {
   }
 }
 
+function migrateSettings() {
+  const stored = settings.getStored();
+  if (stored.schema === C.DEFAULT_SETTINGS.schema) return;
+  settings.setQuiet({
+    schema: C.DEFAULT_SETTINGS.schema,
+    update: { feedUrl: C.DEFAULT_SETTINGS.update.feedUrl },
+    sync: { manifestUrl: C.DEFAULT_SETTINGS.sync.manifestUrl },
+  });
+}
+
+function clipboardMode() {
+  const mode = settings?.get().clipboard;
+  return mode === 'allow' || mode === 'block' ? mode : 'ask';
+}
+
+function clipboardOrigin(contents) {
+  try {
+    return new URL(contents.getURL()).origin;
+  } catch {
+    return '';
+  }
+}
+
+function promptClipboard(contents) {
+  if (clipboardPrompt) return Promise.resolve(false);
+  const origin = clipboardOrigin(contents);
+  const box = {
+    type: 'question',
+    title: 'Clipboard access',
+    message: origin ? `${origin} wants to read your clipboard` : 'This page wants to read your clipboard',
+    detail:
+      'Clipboard contents can include passwords, addresses and private text. ' +
+      'Allow only if you trust the page.',
+    buttons: ['Allow once', 'Block'],
+    defaultId: 1,
+    cancelId: 1,
+    checkboxLabel: 'Remember this choice for every site',
+    checkboxChecked: false,
+    noLink: true,
+  };
+  const parent = win && !win.isDestroyed() ? win : null;
+  clipboardPrompt = (parent ? dialog.showMessageBox(parent, box) : dialog.showMessageBox(box))
+    .then((result) => {
+      const allowed = result.response === 0;
+      if (result.checkboxChecked) settings.set({ clipboard: allowed ? 'allow' : 'block' });
+      return allowed;
+    })
+    .catch(() => false)
+    .finally(() => {
+      clipboardPrompt = null;
+    });
+  return clipboardPrompt;
+}
+
 function configureSessionProduct() {
   ses = electronSession.fromPartition(C.PARTITION);
   ses.setUserAgent(app.userAgentFallback);
@@ -264,9 +319,29 @@ function configureSessionProduct() {
   };
 
   ses.setPermissionRequestHandler((contents, permission, callback) => {
-    callback(ALLOWED_PERMISSIONS.has(permission) && originAllowed(contents));
+    if (!originAllowed(contents)) {
+      callback(false);
+      return;
+    }
+    if (permission === 'clipboard-read') {
+      const mode = clipboardMode();
+      if (mode === 'allow') {
+        callback(true);
+        return;
+      }
+      if (mode === 'block') {
+        callback(false);
+        return;
+      }
+      promptClipboard(contents).then(callback).catch(() => callback(false));
+      return;
+    }
+    callback(ALLOWED_PERMISSIONS.has(permission));
   });
   ses.setPermissionCheckHandler((contents, permission, requestingOrigin) => {
+    if (permission === 'clipboard-read') {
+      return clipboardMode() === 'allow' && originAllowed(contents, requestingOrigin);
+    }
     return ALLOWED_PERMISSIONS.has(permission) && originAllowed(contents, requestingOrigin);
   });
   try {
@@ -1170,6 +1245,7 @@ function sanitizePatch(patch) {
     'miniCompactCss',
     'summonShortcut',
     'downloadDir',
+    'clipboard',
   ];
   const clean = {};
   if (!patch || typeof patch !== 'object') return clean;
@@ -1180,6 +1256,7 @@ function sanitizePatch(patch) {
     if (key === 'zoom') clean.zoom = clamp(Number(value) || 0, -3, 4);
     else if (key === 'downloadDir') clean.downloadDir = typeof value === 'string' ? value : '';
     else if (key === 'summonShortcut') clean.summonShortcut = typeof value === 'string' ? value : '';
+    else if (key === 'clipboard') clean.clipboard = ['ask', 'allow', 'block'].includes(value) ? value : 'ask';
     else clean[key] = Boolean(value);
   }
 
