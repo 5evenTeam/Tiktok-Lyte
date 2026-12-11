@@ -34,6 +34,16 @@ jobs:
         run: npm pkg set author.email="5evenTeam@users.noreply.github.com"
       - name: Build AppImage and deb
         run: npx electron-builder --linux AppImage deb --x64 --publish never --config.linux.artifactName='TikTok.Lyte-${version}-x64.${ext}'
+      - name: Smoke test packaged Linux builds
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./package.json').version")
+          chmod +x "release/TikTok.Lyte-$version-x64.AppImage"
+          xvfb-run -a "./release/TikTok.Lyte-$version-x64.AppImage" --appimage-extract-and-run --no-sandbox --smoke-test
+          sudo apt-get install -y "./release/TikTok.Lyte-$version-x64.deb"
+          bin=$(find "/opt/TikTok Lyte" -maxdepth 1 -type f -perm -u+x | head -n1)
+          echo "deb executable: $bin"
+          xvfb-run -a "$bin" --no-sandbox --smoke-test
       - name: Collect Linux artifacts
         run: |
           mkdir -p out
@@ -64,6 +74,18 @@ jobs:
         run: npx electron . --smoke-test
       - name: Build DMG and zip
         run: npx electron-builder --mac dmg zip --x64 --arm64 --publish never
+      - name: Smoke test packaged app
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./package.json').version")
+          mount=/tmp/lyte-dmg
+          mkdir -p "$mount"
+          hdiutil attach "release/TikTok.Lyte-$version-arm64.dmg" -mountpoint "$mount" -nobrowse -quiet
+          app=$(find "$mount" -maxdepth 2 -name '*.app' -print -quit)
+          exe=$(find "$app/Contents/MacOS" -maxdepth 1 -type f -perm -u+x -print -quit)
+          echo "packaged executable: $exe"
+          "$exe" --smoke-test
+          hdiutil detach "$mount" -quiet
       - name: Collect macOS artifacts
         run: |
           mkdir -p out
