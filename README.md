@@ -2,8 +2,8 @@
 
 A native desktop port of TikTok for Windows, macOS and Linux. It does not re-implement
 the site. It wraps the live TikTok web runtime in a hardened Electron shell with real
-tabs, an always-on-top mini player, downloads, tray integration and two independent
-update channels.
+tabs, an always-on-top mini player, request-level ad blocking, downloads, tray
+integration and two independent update channels.
 
 **Website:** https://5eventeam.github.io/tiktok-desktop/ · **Downloads:** https://github.com/5evenTeam/tiktok-desktop/releases
 
@@ -24,10 +24,10 @@ the app. Grab the asset for your platform from
 
 | Platform | Asset |
 |---|---|
-| Windows 10/11 x64 | `TikTok.Lyte-1.0.1-x64.exe` (NSIS) or `TikTok.Lyte-1.0.1-portable.exe` |
-| macOS Apple silicon | `TikTok.Lyte-1.0.1-arm64.dmg` |
-| macOS Intel | `TikTok.Lyte-1.0.1-x64.dmg` |
-| Linux x64 | `TikTok.Lyte-1.0.1-x64.AppImage` or `TikTok.Lyte-1.0.1-x64.deb` |
+| Windows 10/11 x64 | `TikTok.Lyte-1.0.2-x64.exe` (NSIS) or `TikTok.Lyte-1.0.2-portable.exe` |
+| macOS Apple silicon | `TikTok.Lyte-1.0.2-arm64.dmg` |
+| macOS Intel | `TikTok.Lyte-1.0.2-x64.dmg` |
+| Linux x64 | `TikTok.Lyte-1.0.2-x64.AppImage` or `TikTok.Lyte-1.0.2-x64.deb` |
 
 macOS builds are unsigned. Right-click the app and choose **Open**, or clear the
 quarantine flag:
@@ -39,16 +39,16 @@ xattr -dr com.apple.quarantine "/Applications/TikTok Lyte.app"
 Linux AppImages need FUSE on most distributions:
 
 ```bash
-chmod +x TikTok.Lyte-1.0.1-x64.AppImage
-./TikTok.Lyte-1.0.1-x64.AppImage
+chmod +x TikTok.Lyte-1.0.2-x64.AppImage
+./TikTok.Lyte-1.0.2-x64.AppImage
 # No FUSE:
-./TikTok.Lyte-1.0.1-x64.AppImage --appimage-extract-and-run
+./TikTok.Lyte-1.0.2-x64.AppImage --appimage-extract-and-run
 ```
 
 Debian/Ubuntu:
 
 ```bash
-sudo apt install ./TikTok.Lyte-1.0.1-x64.deb
+sudo apt install ./TikTok.Lyte-1.0.2-x64.deb
 ```
 
 The update channel publishes `latest.yml`, `latest-linux.yml` and `latest-mac.yml` beside
@@ -67,6 +67,7 @@ version.
 | Fullscreen | Window fullscreen (`F11`) and site-driven fullscreen both hide the shell chrome and fill the screen |
 | Mini player | Reparents the live `WebContentsView` into a small always-on-top window. Same video, same scroll position, no reload. Optional compact CSS strips site chrome |
 | Page cleanup | Right-click any element → **Hide this element**. Rules are scoped per site, reapplied on every load, and listed in Settings with per-rule undo. The top-bar **Get App** button is stripped by default |
+| Ad blocking | Cancels ad/tracker requests, strips promoted records from feed JSON before render, and hides cards that still carry an ad label. On by default; Settings shows per-session counters |
 | Downloads | `Ctrl+Shift+D` saves the current video through the session jar with a TikTok referer; native downloads land in `Downloads/TikTok Lyte`; progress in toolbar and taskbar |
 | Find | `Ctrl+F` page search with match counter, next/previous, `Esc` to close |
 | Tray | Show/hide, mute, mini player, always-on-top, launch at login, settings, update check, quit |
@@ -116,19 +117,19 @@ npm run dist:linux
 Artifacts land in `release/`:
 
 ```
-TikTok.Lyte-1.0.1-x64.exe           NSIS installer
-TikTok.Lyte-1.0.1-portable.exe      portable single-file exe
+TikTok.Lyte-1.0.2-x64.exe           NSIS installer
+TikTok.Lyte-1.0.2-portable.exe      portable single-file exe
 latest.yml                          electron-updater feed metadata
-TikTok.Lyte-1.0.1-x64.exe.blockmap  differential update map
+TikTok.Lyte-1.0.2-x64.exe.blockmap  differential update map
 
-TikTok.Lyte-1.0.1-arm64.dmg         macOS Apple silicon
-TikTok.Lyte-1.0.1-x64.dmg           macOS Intel
-TikTok.Lyte-1.0.1-arm64.zip         macOS update archive
-TikTok.Lyte-1.0.1-x64.zip           macOS update archive
+TikTok.Lyte-1.0.2-arm64.dmg         macOS Apple silicon
+TikTok.Lyte-1.0.2-x64.dmg           macOS Intel
+TikTok.Lyte-1.0.2-arm64.zip         macOS update archive
+TikTok.Lyte-1.0.2-x64.zip           macOS update archive
 latest-mac.yml                      macOS updater feed metadata
 
-TikTok.Lyte-1.0.1-x64.AppImage      Linux AppImage
-TikTok.Lyte-1.0.1-x64.deb           Debian/Ubuntu package
+TikTok.Lyte-1.0.2-x64.AppImage      Linux AppImage
+TikTok.Lyte-1.0.2-x64.deb           Debian/Ubuntu package
 latest-linux.yml                    Linux updater feed metadata
 ```
 
@@ -194,6 +195,35 @@ visible label inside the action bar and hides the tooltip wrapper.
 
 ---
 
+## Ad blocking
+
+Ad blocking is on by default and runs in two layers:
+
+- **Request layer.** `src/main/adblock.js` registers `webRequest.onBeforeRequest` on
+  the `persist:tiktok` session. It cancels known ad exchanges, marketing pixels and
+  TikTok's own ad/tracking API paths before the request leaves the process. Top-level
+  navigation is never blocked.
+- **Feed layer.** A sandboxed tab preload asks the main process for a generated page
+  script and evaluates it in the page's main world at document-start, before TikTok's
+  bundle runs. The hook wraps `fetch` and `XMLHttpRequest`; item-list replies are
+  parsed, arrays are filtered for records carrying `isAd`, `adInfo`, `isPromoted` and
+  related keys, and the response is re-serialized without them. The same hook sweeps
+  DOM cards that still carry a sponsored/promoted label, while the main process
+  inserts cosmetic CSS for stable ad containers.
+
+Settings → Ad blocking toggles the feature and shows the current session's counters:
+requests cancelled, feed records removed and cards hidden. Toggling reloads open tabs
+so the page hook is installed, or skipped, from document-start. Counters reset on
+relaunch; **Reset stats** clears them immediately.
+
+The filtering is deliberately shape-based. TikTok can rename CSS classes without
+breaking it; a payload change that stops carrying ad flags degrades to network and
+cosmetic filtering instead of blocking the feed. As with any wrapper, TikTok can add
+a new delivery path at any time. In-feed ads that arrive without ad metadata survive
+until the DOM sweep sees a label.
+
+---
+
 ## Deep links
 
 The packaged app registers the `tiktok-lyte://` scheme (Windows HKCU, macOS
@@ -253,7 +283,7 @@ https://5eventeam.github.io/tiktok-desktop/compat.json
   "reload": true,
   "purgeServiceWorkers": false,
   "message": "TikTok shipped a new player build. Tabs reloaded.",
-  "minShell": "1.0.1"
+  "minShell": "1.0.2"
 }
 ```
 
@@ -290,6 +320,7 @@ manifest is parsed as data only; it cannot execute code or install files.
 src/
   main/
     index.js       bootstrap, window lifecycle, IPC, session policy, tray/updater wiring
+    adblock.js     request matcher, feed scrubber, cosmetic CSS, page-hook generator
     tabs.js        WebContentsView tab manager, navigation, recovery, serialization
     mini.js        reparents the active view into the always-on-top window
     downloads.js   will-download handler + streamed media fetcher (referer, cookies)
@@ -302,6 +333,7 @@ src/
     util.js        URL policy, formatting, debounce, opt-in diagnostics
   preload/
     bridge.js      contextBridge API for shell and settings windows
+    adblock.js     tab preload: installs the page hook and forwards bounded counters
     mini.js        mini window API
   renderer/
     index.html/.css/.js        custom titlebar shell, tabs, omnibox, find, empty state
@@ -344,9 +376,12 @@ manifest/interval. Reset-all preserves login and tabs.
 ## Security model
 
 - `sandbox`, `contextIsolation`, `nodeIntegration: false` on every window and tab.
-- The TikTok page has **no preload** and no IPC surface. Only the local shell and settings
-  windows have the bridge.
-- Every IPC handler verifies the sender's `webContents` id against a trusted set.
+- Tabs use a dedicated sandboxed preload that installs the ad-block hook and exposes one
+  bounded counter callback. Node, `ipcRenderer` and the filesystem are not reachable from
+  the page; the shell/settings bridge is a separate preload.
+- Privileged IPC handlers verify the sender's `webContents` id against a trusted set.
+  The ad-block config channel returns only a boolean and the generated page script;
+  removal counters are accepted only from TikTok-origin frames and clamped.
 - Permissions are allowlisted (media, notifications, fullscreen, clipboard write, pointer
   lock) and restricted to TikTok or auth-provider origins; everything else is denied.
 - Clipboard reads are never granted silently. The default is a native Allow once / Block
@@ -373,6 +408,9 @@ electron-updater feed, the JSON sync manifest and the Pages site assets.
   the next attempt is correct.
 - **Compact mini CSS is best-effort.** TikTok can rename its `data-e2e` attributes; the
   toggle degrades to the normal layout rather than breaking playback.
+- **Ad blocking is best-effort.** The host list and feed keys are maintained against the
+  live site. A new ad delivery path can appear before the filter does; the Settings
+  counters show what is being caught. Toggle it off if a page behaves badly.
 - **The sync manifest is a reload lever, not a compatibility layer.** If TikTok changes
   its login or player contract in a way the shell itself breaks, ship a shell update and
   set `minShell`.

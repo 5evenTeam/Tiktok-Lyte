@@ -2,7 +2,7 @@
 
 (() => {
   const repo = '5evenTeam/tiktok-desktop';
-  const fallbackTag = 'v1.0.1';
+  const fallbackTag = 'v1.0.2';
   const fallbackVersion = fallbackTag.replace(/^v/, '');
   const base = `https://github.com/${repo}/releases/download/${fallbackTag}`;
   const fallback = {

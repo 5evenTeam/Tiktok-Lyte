@@ -6,7 +6,7 @@
     <title>TikTok Lyte — the live site, in a native shell</title>
     <meta
       name="description"
-      content="A native Windows, macOS and Linux desktop port of TikTok. Real tabs, an always-on-top mini player, page cleanup and automatic upstream sync — built around the live web runtime."
+      content="A native Windows, macOS and Linux desktop port of TikTok. Real tabs, an always-on-top mini player, request-level ad blocking, page cleanup and automatic upstream sync — built around the live web runtime."
     />
     <meta name="theme-color" content="#0b0b0d" />
     <meta
@@ -19,7 +19,7 @@
     <meta property="og:title" content="TikTok Lyte" />
     <meta
       property="og:description"
-      content="The live TikTok web runtime in a hardened native shell. Tabs, mini player, page cleanup, auto-update."
+      content="The live TikTok web runtime in a hardened native shell. Tabs, mini player, ad blocking, page cleanup, auto-update."
     />
     <meta property="og:image" content="icon.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -52,7 +52,7 @@
           <div class="hero-copy">
             <p class="eyebrow">
               <span class="dot" aria-hidden="true"></span>
-              Windows · macOS · Linux · <span data-version>v1.0.1</span>
+              Windows · macOS · Linux · <span data-version>v1.0.2</span>
             </p>
             <h1>
               TikTok, on the<br />
@@ -60,14 +60,15 @@
             </h1>
             <p class="lede">
               A native shell around the live TikTok web runtime. Real tabs, a mini player
-              that never reloads, and page cleanup that removes the buttons you don't want.
-              When TikTok ships a new frontend, this app is already running it.
+              that never reloads, ad blocking that cancels requests and strips promoted
+              posts, and page cleanup that removes the buttons you don't want. When TikTok
+              ships a new frontend, this app is already running it.
             </p>
 
             <div class="cta">
               <a
                 class="btn red"
-                href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.1/TikTok.Lyte-1.0.1-x64.exe"
+                href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.2/TikTok.Lyte-1.0.2-x64.exe"
                 data-download="installer"
               >
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -78,21 +79,21 @@
               </a>
               <a
                 class="btn ghost"
-                href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.1/TikTok.Lyte-1.0.1-portable.exe"
+                href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.2/TikTok.Lyte-1.0.2-portable.exe"
                 data-download="portable"
               >
                 Portable .exe
               </a>
               <a
                 class="btn ghost"
-                href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.1/TikTok.Lyte-1.0.1-arm64.dmg"
+                href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.2/TikTok.Lyte-1.0.2-arm64.dmg"
                 data-download="mac-arm64"
               >
                 macOS .dmg
               </a>
               <a
                 class="btn ghost"
-                href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.1/TikTok.Lyte-1.0.1-x64.AppImage"
+                href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.2/TikTok.Lyte-1.0.2-x64.AppImage"
                 data-download="linux-appimage"
               >
                 Linux AppImage
@@ -225,6 +226,14 @@
 
             <article class="card">
               <span class="icon">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9" /><path d="m5.6 5.6 12.8 12.8" /><path d="M8.5 12h7" /></svg>
+              </span>
+              <h3>Ad blocking</h3>
+              <p>Ad and tracker requests are cancelled before they load; promoted posts are stripped from feed payloads and ad-labelled cards are hidden. Counters live in Settings.</p>
+            </article>
+
+            <article class="card">
+              <span class="icon">
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 9h18M9 9v10" /></svg>
               </span>
               <h3>Tray and badge</h3>
@@ -318,14 +327,14 @@
               </li>
               <li>
                 <strong>Make it yours</strong>
-                <span>Right-click anything to hide it; Settings holds the rest.</span>
+                <span>Right-click anything to hide it; Settings holds ad blocking and the rest.</span>
               </li>
             </ol>
 
             <div class="cta">
               <a
                 class="btn red"
-                href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.1/TikTok.Lyte-1.0.1-x64.exe"
+                href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.2/TikTok.Lyte-1.0.2-x64.exe"
                 data-download="installer"
               >
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -336,35 +345,35 @@
               </a>
               <a
                 class="btn ghost"
-                href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.1/TikTok.Lyte-1.0.1-portable.exe"
+                href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.2/TikTok.Lyte-1.0.2-portable.exe"
                 data-download="portable"
               >
                 Windows portable
               </a>
               <a
                 class="btn ghost"
-                href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.1/TikTok.Lyte-1.0.1-arm64.dmg"
+                href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.2/TikTok.Lyte-1.0.2-arm64.dmg"
                 data-download="mac-arm64"
               >
                 macOS Apple silicon
               </a>
               <a
                 class="btn ghost"
-                href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.1/TikTok.Lyte-1.0.1-x64.dmg"
+                href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.2/TikTok.Lyte-1.0.2-x64.dmg"
                 data-download="mac-x64"
               >
                 macOS Intel
               </a>
               <a
                 class="btn ghost"
-                href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.1/TikTok.Lyte-1.0.1-x64.AppImage"
+                href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.2/TikTok.Lyte-1.0.2-x64.AppImage"
                 data-download="linux-appimage"
               >
                 Linux AppImage
               </a>
               <a
                 class="btn ghost"
-                href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.1/TikTok.Lyte-1.0.1-x64.deb"
+                href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.2/TikTok.Lyte-1.0.2-x64.deb"
                 data-download="linux-deb"
               >
                 Linux .deb
@@ -404,28 +413,28 @@
           <div>
             <h2>Take the desktop with you.</h2>
             <p class="section-lede">
-              Version <span data-version>v1.0.1</span> · Windows, macOS and Linux builds · no
+              Version <span data-version>v1.0.2</span> · Windows, macOS and Linux builds · no
               account, no telemetry.
             </p>
           </div>
           <div class="cta">
             <a
               class="btn red"
-              href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.1/TikTok.Lyte-1.0.1-x64.exe"
+              href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.2/TikTok.Lyte-1.0.2-x64.exe"
               data-download="installer"
             >
               Windows
             </a>
             <a
               class="btn ghost"
-              href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.1/TikTok.Lyte-1.0.1-arm64.dmg"
+              href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.2/TikTok.Lyte-1.0.2-arm64.dmg"
               data-download="mac-arm64"
             >
               macOS
             </a>
             <a
               class="btn ghost"
-              href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.1/TikTok.Lyte-1.0.1-x64.AppImage"
+              href="https://github.com/5evenTeam/tiktok-desktop/releases/download/v1.0.2/TikTok.Lyte-1.0.2-x64.AppImage"
               data-download="linux-appimage"
             >
               Linux

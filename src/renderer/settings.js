@@ -23,6 +23,22 @@ function updateZoomLabel() {
   $('zoom-label').textContent = `${percent}%${level === 0 ? ' (default)' : ''}`;
 }
 
+function renderAdblock(stats) {
+  if (!stats) return;
+  const blocked = Number(stats.network) || 0;
+  const removed = (Number(stats.feed) || 0) + (Number(stats.cards) || 0);
+  const state = stats.enabled === false ? 'Off' : 'On';
+  $('adblock-stats').textContent =
+    `${state} · ${blocked} ${blocked === 1 ? 'request' : 'requests'} blocked · ` +
+    `${removed} sponsored ${removed === 1 ? 'item' : 'items'} removed`;
+}
+
+async function loadAdblock() {
+  try {
+    renderAdblock(await api.adblock.stats());
+  } catch {}
+}
+
 function fill(snapshot) {
   data = snapshot;
   const s = snapshot.settings;
@@ -37,6 +53,8 @@ function fill(snapshot) {
   $('mediaKeys').checked = Boolean(s.mediaKeys);
   $('pauseBackgroundTabs').checked = Boolean(s.pauseBackgroundTabs);
   $('miniCompactCss').checked = Boolean(s.miniCompactCss);
+  $('adblock').checked = s.adblock !== false;
+  if (snapshot.adblock) renderAdblock(snapshot.adblock);
 
   $('zoom').value = String(Number(s.zoom) || 0);
   updateZoomLabel();
@@ -72,6 +90,7 @@ function collect() {
     mediaKeys: $('mediaKeys').checked,
     pauseBackgroundTabs: $('pauseBackgroundTabs').checked,
     miniCompactCss: $('miniCompactCss').checked,
+    adblock: $('adblock').checked,
     zoom: Number($('zoom').value) || 0,
     summonShortcut: $('summonShortcut').value.trim(),
     downloadDir: $('downloadDir').value.trim(),
@@ -157,6 +176,15 @@ $('hidden-clear').addEventListener('click', async () => {
   }
 });
 
+$('adblock-reset').addEventListener('click', async () => {
+  try {
+    renderAdblock(await api.adblock.reset());
+    note('Ad block counters reset.', 'ok');
+  } catch (error) {
+    note(`Could not reset counters: ${error.message}`, 'bad');
+  }
+});
+
 $('zoom').addEventListener('input', updateZoomLabel);
 $('zoom-reset').addEventListener('click', () => {
   $('zoom').value = '0';
@@ -166,7 +194,7 @@ $('zoom-reset').addEventListener('click', () => {
 $('save').addEventListener('click', async () => {
   try {
     await api.settings.set(collect());
-    note('Saved. Window and shortcut changes apply immediately.', 'ok');
+    note('Saved. Ad block changes reload open tabs; the rest applies immediately.', 'ok');
     const snapshot = await api.settings.get();
     data = snapshot;
     $('epoch').textContent = `sync epoch ${Number(snapshot.settings.sync?.epoch) || 0}`;
@@ -270,3 +298,5 @@ document.addEventListener('keydown', (event) => {
 
 load();
 loadHidden();
+loadAdblock();
+setInterval(loadAdblock, 2500);

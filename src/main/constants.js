@@ -20,6 +20,7 @@ const ASSETS = {
 };
 
 const PRELOAD = path.join(ROOT, 'src', 'preload', 'bridge.js');
+const ADBLOCK_PRELOAD = path.join(ROOT, 'src', 'preload', 'adblock.js');
 const MINI_PRELOAD = path.join(ROOT, 'src', 'preload', 'mini.js');
 const SHELL_HTML = path.join(ROOT, 'src', 'renderer', 'index.html');
 const SETTINGS_HTML = path.join(ROOT, 'src', 'renderer', 'settings.html');
@@ -45,6 +46,7 @@ const DEFAULT_SETTINGS = {
   mediaKeys: true,
   pauseBackgroundTabs: true,
   miniCompactCss: true,
+  adblock: true,
   hiddenElements: [],
   summonShortcut: 'Control+Alt+T',
   downloadDir: '',
@@ -83,6 +85,7 @@ module.exports = {
   HOME_URL,
   ASSETS,
   PRELOAD,
+  ADBLOCK_PRELOAD,
   MINI_PRELOAD,
   SHELL_HTML,
   SETTINGS_HTML,

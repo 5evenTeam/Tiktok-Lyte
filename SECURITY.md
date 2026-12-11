@@ -90,6 +90,6 @@ settings service is present. Diagnostics are opt-in through `--diag`.
 
 ## Supported versions
 
-Security fixes are shipped on the latest release line. Version 1.0.1 and newer use the
+Security fixes are shipped on the latest release line. Version 1.0.2 and newer use the
 GitHub release feed and the clipboard prompt described here. Version 1.0.0 used a retired
 update host and granted clipboard reads automatically; replace it with the current release.

@@ -1,8 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const require = createRequire(import.meta.url);
 const skip = new Set(['.git', 'node_modules', 'release', 'dist', 'scratch']);
 const textExtensions = new Set(['.js', '.mjs', '.cjs', '.json', '.md', '.yml', '.yaml', '.html', '.css', '.txt']);
 const failures = [];
@@ -50,8 +52,11 @@ const index = read('src/main/index.js');
 const builder = read('electron-builder.yml');
 const site = read('docs/site.js');
 const manifest = JSON.parse(read('docs/compat.json'));
+const tabSource = read('src/main/tabs.js');
+const adblockPreload = read('src/preload/adblock.js');
+const adblockModule = require(path.join(root, 'src', 'main', 'adblock.js'));
 
-check(pkg.version === '1.0.1', 'package.json is not at 1.0.1');
+check(pkg.version === '1.0.2', 'package.json is not at 1.0.2');
 check(lock.version === pkg.version, 'package-lock.json version is out of sync');
 check(pkg.author?.name === '5evenTeam', 'package.json author is not 5evenTeam');
 check(!pkg.author?.email, 'package.json still carries a personal email');
@@ -62,6 +67,18 @@ check(constants.includes("const APP_ID = 'io.github.5eventeam.tiktoklyte';"), 'a
 check(constants.includes("feedUrl: 'https://github.com/5evenTeam/tiktok-desktop/releases/latest/download/'"), 'update feed is not GitHub Releases');
 check(constants.includes("manifestUrl: 'https://5eventeam.github.io/tiktok-desktop/compat.json'"), 'manifest URL is not the Pages host');
 check(/clipboard: 'ask'/.test(constants), 'clipboard default is not ask');
+check(/adblock: true/.test(constants), 'ad blocking default is not enabled');
+check(index.includes("require('./adblock')"), 'ad blocker is not wired into the main process');
+check(index.includes('registerAdblockIpc()'), 'ad block IPC is not registered');
+check(tabSource.includes('preload: ADBLOCK_PRELOAD'), 'tab preload does not install the ad block hook');
+check(adblockPreload.includes('__ttAdblockReport'), 'ad block preload is missing its report bridge');
+check(/adblock: \{/.test(read('src/preload/bridge.js')), 'ad block settings bridge is missing');
+
+try {
+  adblockModule.selftest();
+} catch (error) {
+  failures.push(`adblock selftest failed: ${error.message}`);
+}
 
 const allowedBlock = index.match(/const ALLOWED_PERMISSIONS = new Set\(\[([\s\S]*?)\]\);/)?.[1] || '';
 check(!allowedBlock.includes("'clipboard-read'"), 'clipboard-read is still automatically allowlisted');
@@ -73,7 +90,7 @@ check(builder.includes('appId: io.github.5eventeam.tiktoklyte'), 'builder app id
 check(builder.includes('url: https://github.com/5evenTeam/tiktok-desktop/releases/latest/download/'), 'builder publish URL is wrong');
 check(builder.includes('artifactName: TikTok.Lyte-${version}-${arch}.${ext}'), 'installer artifact naming is not stable');
 
-check(site.includes("fallbackTag = 'v1.0.1'"), 'Pages fallback tag is stale');
+check(site.includes("fallbackTag = 'v1.0.2'"), 'Pages fallback tag is stale');
 check(manifest.minShell === pkg.version, 'compat.json minShell does not match the package version');
 check(Number.isInteger(manifest.epoch) && manifest.epoch >= 0, 'compat.json epoch is invalid');
 
@@ -92,4 +109,4 @@ if (failures.length) {
   process.exit(1);
 }
 
-console.log('audit: identity, update feed, manifest, permissions and release files are consistent');
+console.log('audit: identity, update feed, manifest, permissions, ad blocking and release files are consistent');

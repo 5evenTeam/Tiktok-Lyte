@@ -2,7 +2,7 @@
 
 const { EventEmitter } = require('node:events');
 const { WebContentsView, shell: electronShell } = require('electron');
-const { TOPBAR_HEIGHT, HOME_URL, PARTITION } = require('./constants');
+const { TOPBAR_HEIGHT, HOME_URL, PARTITION, ADBLOCK_PRELOAD } = require('./constants');
 const { clamp, debounce, debug, isTikTokUrl, isTikTokSiteUrl, isAuthUrl, safeExternal } = require('./util');
 
 const MAX_TABS = 12;
@@ -49,6 +49,7 @@ class Tabs extends EventEmitter {
     const view = new WebContentsView({
       webPreferences: {
         partition: PARTITION,
+        preload: ADBLOCK_PRELOAD,
         sandbox: true,
         contextIsolation: true,
         nodeIntegration: false,

@@ -1,7 +1,7 @@
 {
-  "epoch": 0,
+  "epoch": 1,
   "reload": true,
   "purgeServiceWorkers": false,
-  "message": "TikTok Lyte is tracking the live TikTok web build.",
-  "minShell": "1.0.1"
+  "message": "TikTok Lyte 1.0.2 adds request-level ad blocking and removes sponsored posts from feed payloads.",
+  "minShell": "1.0.2"
 }

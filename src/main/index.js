@@ -21,6 +21,7 @@ const Settings = require('./settings');
 const Tabs = require('./tabs');
 const Downloader = require('./downloads');
 const MiniPlayer = require('./mini');
+const { AdBlocker, selftest: adblockSelftest } = require('./adblock');
 const { ElementHider } = require('./hide');
 const Updater = require('./updater');
 const Sync = require('./sync');
@@ -61,6 +62,7 @@ let updater = null;
 let sync = null;
 let tray = null;
 let hider = null;
+let adblocker = null;
 
 let isQuitting = false;
 let trusted = new Set();
@@ -129,7 +131,11 @@ async function main() {
   settings = new Settings(path.join(app.getPath('userData'), 'settings.json'));
   migrateSettings();
 
+  adblocker = new AdBlocker({ settings });
+  registerAdblockIpc();
+
   configureSessionProduct();
+  adblocker.attach(ses);
 
   downloads = new Downloader({
     ses,
@@ -349,6 +355,24 @@ function configureSessionProduct() {
   } catch {}
 }
 
+function registerAdblockIpc() {
+  // Called synchronously from the tab preload at document-start. The config
+  // carries the generated page-world script only when the feature is enabled.
+  ipcMain.on('adblock:config', (event) => {
+    event.returnValue = adblocker ? adblocker.configForPreload() : { enabled: false, script: '' };
+  });
+
+  ipcMain.on('adblock:report', (event, kind, count) => {
+    if (kind !== 'feed' && kind !== 'cards') return;
+    let url = '';
+    try {
+      url = event.senderFrame?.url || event.sender.getURL();
+    } catch {}
+    if (!isTikTokUrl(url)) return;
+    adblocker?.addRemoved(kind, count);
+  });
+}
+
 function createWindow() {
   const saved = settings.get().window;
   const options = {
@@ -506,6 +530,13 @@ async function runSmoke() {
     );
     return meta.includes('Version');
   }, 'settings page to fill');
+  const adblockStats = await settingsWin.webContents.executeJavaScript(
+    `window.tt.adblock.stats()`,
+    true,
+  );
+  if (!adblockStats || typeof adblockStats.network !== 'number') {
+    throw new Error('adblock stats bridge failed');
+  }
   settingsWin.close();
   await waitFor(() => !settingsWin, 'settings window to close');
 
@@ -515,6 +546,8 @@ async function runSmoke() {
   if (hider.entries().length !== 1) throw new Error('hidden element store failed');
   await hider.clear();
   if (hider.entries().length !== 0) throw new Error('hidden element clear failed');
+
+  adblockSelftest();
 
   mini.open();
   await waitFor(
@@ -572,7 +605,10 @@ function wireTabs() {
   });
 
   tabs.on('created', (tab) => {
-    tab.view.webContents.on('dom-ready', () => hider?.apply(tab.view.webContents));
+    tab.view.webContents.on('dom-ready', () => {
+      hider?.apply(tab.view.webContents);
+      adblocker?.applyCosmetic(tab.view.webContents);
+    });
     tray?.refresh();
   });
 
@@ -873,6 +909,7 @@ function pushState(explicit) {
     mediaKeys: settings.get().mediaKeys,
     pauseBackgroundTabs: settings.get().pauseBackgroundTabs,
     miniCompactCss: settings.get().miniCompactCss,
+    adblock: settings.get().adblock,
     summonShortcut: settings.get().summonShortcut,
     downloadDir: settings.get().downloadDir,
     update: settings.get().update,
@@ -961,6 +998,14 @@ function applySettings(patch, { initial = false } = {}) {
 
   if (initial || 'miniCompactCss' in patch) {
     mini?.applyCompact();
+  }
+
+  if (initial || 'adblock' in patch) {
+    const changed = adblocker?.setEnabled(settings.get().adblock !== false) || false;
+    if (changed && !initial) {
+      tabs?.reloadAll({ hard: true });
+      status(`Ad blocking ${settings.get().adblock ? 'on' : 'off'}. Tabs reloaded.`, { timeout: 5000 });
+    }
   }
 
   if (!initial) {
@@ -1096,6 +1141,7 @@ function registerIpc() {
     file: settings.getFile(),
     version: app.getVersion(),
     updater: updater?.lastResult || null,
+    adblock: adblocker?.stats() || null,
     versions: {
       electron: process.versions.electron,
       chrome: process.versions.chrome,
@@ -1126,6 +1172,19 @@ function registerIpc() {
     await hider.clear();
     notifyHiddenChanged();
     return hider.entries();
+  });
+
+  handle('adblock:stats', () => adblocker?.stats() || {
+    enabled: false,
+    network: 0,
+    feed: 0,
+    cards: 0,
+    total: 0,
+    byCategory: {},
+  });
+  handle('adblock:reset', () => {
+    adblocker?.resetStats();
+    return adblocker?.stats() || null;
   });
 
   handle('settings:open', () => {
@@ -1246,6 +1305,7 @@ function sanitizePatch(patch) {
     'mediaKeys',
     'pauseBackgroundTabs',
     'miniCompactCss',
+    'adblock',
     'summonShortcut',
     'downloadDir',
     'clipboard',

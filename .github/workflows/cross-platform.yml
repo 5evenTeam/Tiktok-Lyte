@@ -6,7 +6,7 @@ on:
       tag:
         description: Existing release tag to build and upload to
         required: true
-        default: v1.0.1
+        default: v1.0.2
       ref:
         description: Git ref to build from (empty builds the tag)
         required: false

@@ -77,6 +77,25 @@
         </section>
 
         <section class="card">
+          <h2>Ad blocking</h2>
+          <p class="card-note">
+            Blocks ad and tracker requests before they load, strips sponsored entries out of
+            TikTok feed responses, and hides cards that still render an ad label. Changing this
+            option reloads open tabs.
+          </p>
+
+          <label class="row">
+            <span class="label">Block ads and trackers<em>Network, feed payloads and ad-labelled cards</em></span>
+            <input type="checkbox" class="toggle" id="adblock" />
+          </label>
+
+          <div class="row">
+            <span class="label" id="adblock-stats">0 requests blocked</span>
+            <button id="adblock-reset" class="ghost small">Reset stats</button>
+          </div>
+        </section>
+
+        <section class="card">
           <h2>Page cleanup</h2>
           <p class="card-note">
             Right-click any button or element on a tiktok.com page and choose “Hide this element”.

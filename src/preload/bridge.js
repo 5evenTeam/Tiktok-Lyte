@@ -55,6 +55,11 @@ contextBridge.exposeInMainWorld('tt', {
     clear: () => invoke('hidden:clear'),
   },
 
+  adblock: {
+    stats: () => invoke('adblock:stats'),
+    reset: () => invoke('adblock:reset'),
+  },
+
   app: {
     versions: () => invoke('app:versions'),
     openExternal: (url) => invoke('app:open-external', url),
