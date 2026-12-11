@@ -1,0 +1,98 @@
+name: cross-platform
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to build
+        required: true
+        default: v1.0.1
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install Electron runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libnss3 libatk-bridge2.0-0 libgtk-3-0 libgbm1 libasound2
+      - run: npm ci
+      - run: npm run audit
+      - name: Smoke test
+        run: xvfb-run -a npx electron --no-sandbox . --smoke-test
+      - name: Build AppImage and deb
+        run: npx electron-builder --linux AppImage deb --x64 --publish never
+      - name: Collect Linux artifacts
+        run: |
+          mkdir -p out
+          cp release/*.AppImage release/*.deb release/latest-linux.yml out/
+          cd out
+          sha256sum *.AppImage *.deb latest-linux.yml > SHA256SUMS-linux.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tiktok-lyte-linux
+          path: out/*
+          if-no-files-found: error
+
+  macos:
+    runs-on: macos-14
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run audit
+      - name: Smoke test
+        run: npx electron . --smoke-test
+      - name: Build DMG and zip
+        run: npx electron-builder --mac dmg zip --x64 --arm64 --publish never
+      - name: Collect macOS artifacts
+        run: |
+          mkdir -p out
+          cp release/*.dmg release/*.zip release/latest-mac.yml out/
+          cd out
+          shasum -a 256 *.dmg *.zip latest-mac.yml > SHA256SUMS-macos.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tiktok-lyte-macos
+          path: out/*
+          if-no-files-found: error
+
+  publish:
+    needs: [linux, macos]
+    runs-on: ubuntu-22.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.event.inputs.tag }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Attach artifacts and merge checksums
+        run: |
+          set -euo pipefail
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "$TAG" --generate-notes
+          fi
+          gh release upload "$TAG" artifacts/*/* --clobber
+          mkdir -p merged
+          gh release download "$TAG" -p SHA256SUMS.txt -D merged || true
+          cat merged/SHA256SUMS.txt artifacts/*/SHA256SUMS-*.txt 2>/dev/null | sort -k2 | awk '!seen[$2]++' > merged/combined.txt
+          mv merged/combined.txt merged/SHA256SUMS.txt
+          gh release upload "$TAG" merged/SHA256SUMS.txt --clobber
