@@ -1,11 +1,11 @@
-# TikTok Desktop
+# TikTok Lyte
 
 A native desktop port of TikTok for Windows, macOS and Linux. It does not re-implement
 the site. It wraps the live TikTok web runtime in a hardened Electron shell with real
 tabs, an always-on-top mini player, downloads, tray integration and two independent
 update channels.
 
-**Website:** https://5eveteam.github.io/tiktok-desktop/ · **Downloads:** https://github.com/5evenTeam/tiktok-desktop/releases
+**Website:** https://5eventeam.github.io/tiktok-desktop/ · **Downloads:** https://github.com/5evenTeam/tiktok-desktop/releases
 
 The consequence: **when TikTok ships a new frontend, the app is already running it on the
 next reload.** No reverse engineering, no re-porting, no waiting for the wrapper to catch
@@ -26,14 +26,14 @@ Not affiliated with TikTok Ltd.
 | Fullscreen | Window fullscreen (`F11`) and site-driven fullscreen both hide the shell chrome and fill the screen |
 | Mini player | Reparents the live `WebContentsView` into a small always-on-top window. Same video, same scroll position, no reload. Optional compact CSS strips site chrome |
 | Page cleanup | Right-click any element → **Hide this element**. Rules are scoped per site, reapplied on every load, and listed in Settings with per-rule undo. The top-bar **Get App** button is stripped by default |
-| Downloads | `Ctrl+Shift+D` saves the current video through the session jar with a TikTok referer; native downloads land in `Downloads/TikTok Desktop`; progress in toolbar and taskbar |
+| Downloads | `Ctrl+Shift+D` saves the current video through the session jar with a TikTok referer; native downloads land in `Downloads/TikTok Lyte`; progress in toolbar and taskbar |
 | Find | `Ctrl+F` page search with match counter, next/previous, `Esc` to close |
 | Tray | Show/hide, mute, mini player, always-on-top, launch at login, settings, update check, quit |
 | Badge | Unread count parsed from tab titles, shown on the taskbar overlay and in the tab strip |
 | Media keys | Play/pause and next/previous where the OS exposes them |
 | Shortcuts | Full keyboard map, works while the TikTok page has focus |
 | Updates | `electron-updater` for the shell, remote `compat.json` epoch for upstream sync |
-| Deep links | `tiktok-desktop://open?url=...`, single-instance aware |
+| Deep links | `tiktok-lyte://open?url=...`, single-instance aware |
 | Platform | Windows 11, macOS (dmg/zip), Linux (AppImage/deb) |
 
 ---
@@ -56,7 +56,7 @@ bridge, tab state, the settings window and the mini player reparent/restore path
 exits 0. Use it in CI. It needs an interactive desktop session.
 
 `npm run diag` (or `npm start -- --diag`) writes a load/layout log to
-`%TEMP%\tiktok-desktop-debug.log` (or `/tmp/...`).
+`%TEMP%\tiktok-lyte-debug.log` (or `/tmp/...`).
 
 Requires Node 20+ and a machine with a desktop session. First launch triggers a Windows
 Firewall prompt because Chromium opens its own sockets — allow it.
@@ -75,11 +75,14 @@ npm run dist:linux
 Artifacts land in `release/`:
 
 ```
-TikTok Desktop-1.0.0-x64.exe           NSIS installer
-TikTok Desktop-1.0.0-portable.exe      portable single-file exe
-latest.yml                             electron-updater feed metadata
-TikTok Desktop-1.0.0-x64.exe.blockmap  differential update map
+TikTok Lyte-1.0.0-x64.exe           NSIS installer
+TikTok Lyte-1.0.0-portable.exe      portable single-file exe
+latest.yml                          electron-updater feed metadata
+TikTok Lyte-1.0.0-x64.exe.blockmap  differential update map
 ```
+
+GitHub rewrites spaces in uploaded asset names to dots, so release URLs use
+`TikTok.Lyte-1.0.0-x64.exe` while the local build keeps spaces.
 
 Icons are generated from `scripts/make-icon.mjs` (`npm run icon`) into `src/assets/`
 and `build/`.
@@ -137,12 +140,12 @@ visible label inside the action bar and hides the tooltip wrapper.
 
 ## Deep links
 
-The packaged app registers the `tiktok-desktop://` scheme (Windows HKCU, macOS
+The packaged app registers the `tiktok-lyte://` scheme (Windows HKCU, macOS
 `Info.plist`, Linux desktop entry). Both forms work:
 
 ```text
-tiktok-desktop://open?url=https%3A%2F%2Fwww.tiktok.com%2F%40creator
-tiktok-desktop://open/https://www.tiktok.com/@creator
+tiktok-lyte://open?url=https%3A%2F%2Fwww.tiktok.com%2F%40creator
+tiktok-lyte://open/https://www.tiktok.com/@creator
 ```
 
 A second instance forwards its URL to the running app. Cold-start URLs are applied
@@ -160,7 +163,7 @@ The app checks a generic feed on launch and every N hours (default 4). A build p
 the default URL; it is editable in Settings.
 
 ```
-https://updates.example.com/tiktok-desktop/latest.yml
+https://updates.example.com/tiktok-lyte/latest.yml
 ```
 
 `npm run dist` produces the artifacts. Upload them; the app downloads in the background
@@ -248,11 +251,11 @@ reparented and focused.
 
 | Path | Contents |
 |---|---|
-| `%APPDATA%\TikTok Desktop\settings.json` | All settings, tab session, update/sync config |
-| `%APPDATA%\TikTok Desktop\Partitions\tiktok` | Cookies, localStorage, cache for `persist:tiktok` |
-| `%USERPROFILE%\Downloads\TikTok Desktop` | Default download folder |
+| `%APPDATA%\TikTok Lyte\settings.json` | All settings, tab session, update/sync config |
+| `%APPDATA%\TikTok Lyte\Partitions\tiktok` | Cookies, localStorage, cache for `persist:tiktok` |
+| `%USERPROFILE%\Downloads\TikTok Lyte` | Default download folder |
 
-macOS uses `~/Library/Application Support/TikTok Desktop`, Linux `~/.config/TikTok Desktop`.
+macOS uses `~/Library/Application Support/TikTok Lyte`, Linux `~/.config/TikTok Lyte`.
 
 Settings applies on save: zoom, always-on-top, launch at login, media keys, background-tab
 pausing, mini compact CSS, download folder, update feed/interval, sync manifest/interval.

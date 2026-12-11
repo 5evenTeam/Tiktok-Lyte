@@ -59,7 +59,7 @@ class MiniPlayer {
       fullscreenable: false,
       backgroundColor: '#000000',
       skipTaskbar: false,
-      title: 'TikTok Mini',
+      title: 'TikTok Lyte Mini',
       icon: ASSETS.icon,
       alwaysOnTop: true,
       webPreferences: {

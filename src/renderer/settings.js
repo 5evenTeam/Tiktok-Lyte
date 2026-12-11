@@ -234,7 +234,7 @@ $('open-data').addEventListener('click', async () => {
 });
 
 $('relaunch').addEventListener('click', () => {
-  if (window.confirm('Relaunch TikTok Desktop now?')) api.app.relaunch();
+  if (window.confirm('Relaunch TikTok Lyte now?')) api.app.relaunch();
 });
 
 $('reset').addEventListener('click', async () => {

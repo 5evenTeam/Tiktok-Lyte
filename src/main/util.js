@@ -6,7 +6,7 @@ const path = require('node:path');
 const { HOME_URL } = require('./constants');
 
 const DEBUG = process.argv.includes('--diag');
-const DEBUG_FILE = path.join(os.tmpdir(), 'tiktok-desktop-debug.log');
+const DEBUG_FILE = path.join(os.tmpdir(), 'tiktok-lyte-debug.log');
 
 function debug(...args) {
   if (!DEBUG) return;

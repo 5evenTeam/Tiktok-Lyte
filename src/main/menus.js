@@ -68,7 +68,7 @@ function appMenu({ win, actions }) {
       accelerator: 'F12',
       click: actions.devtools,
     },
-    { label: 'About TikTok Desktop', click: actions.about },
+    { label: 'About TikTok Lyte', click: actions.about },
     { type: 'separator' },
     { label: 'Quit', click: actions.quit },
   ];

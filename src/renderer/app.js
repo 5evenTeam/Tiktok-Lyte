@@ -154,7 +154,7 @@ function render() {
   el('mini').classList.toggle('active', Boolean(state.miniTabId));
   el('reload').title = active?.loading ? 'Stop loading' : 'Reload (Ctrl+R) / hard reload (Ctrl+Shift+R)';
 
-  document.title = active ? `${active.title || 'TikTok'} \u2014 TikTok Desktop` : 'TikTok Desktop';
+  document.title = active ? `${active.title || 'TikTok'} \u2014 TikTok Lyte` : 'TikTok Lyte';
 
   if (addressOpen) {
     el('tabs-wrap').classList.add('address-open');

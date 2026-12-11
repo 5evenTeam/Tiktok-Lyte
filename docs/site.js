@@ -4,8 +4,8 @@
   const repo = '5evenTeam/tiktok-desktop';
   const fallbackTag = 'v1.0.0';
   const fallback = {
-    installer: `https://github.com/${repo}/releases/download/${fallbackTag}/TikTok.Desktop-1.0.0-x64.exe`,
-    portable: `https://github.com/${repo}/releases/download/${fallbackTag}/TikTok.Desktop-1.0.0-portable.exe`,
+    installer: `https://github.com/${repo}/releases/download/${fallbackTag}/TikTok.Lyte-1.0.0-x64.exe`,
+    portable: `https://github.com/${repo}/releases/download/${fallbackTag}/TikTok.Lyte-1.0.0-portable.exe`,
   };
 
   const apply = (urls, tag) => {

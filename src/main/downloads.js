@@ -19,7 +19,7 @@ class Downloader {
     this.attached = true;
     this.ses.on('will-download', (_event, item) => {
       const dir = this.dir();
-      const target = uniquePath(dir, item.getFilename() || `tiktok-${stamp()}.mp4`);
+      const target = uniquePath(dir, item.getFilename() || `tiktok-lyte-${stamp()}.mp4`);
       item.setSavePath(target);
       const key = `${Date.now()}-${Math.random()}`;
       this.items.set(key, item);
@@ -51,7 +51,7 @@ class Downloader {
 
   dir() {
     const configured = this.settings.get().downloadDir;
-    const dir = configured || path.join(app.getPath('downloads'), 'TikTok Desktop');
+    const dir = configured || path.join(app.getPath('downloads'), 'TikTok Lyte');
     fs.mkdirSync(dir, { recursive: true });
     return dir;
   }
@@ -67,7 +67,7 @@ class Downloader {
     }
 
     const dir = this.dir();
-    const guessed = filename || `tiktok-${stamp()}.mp4`;
+    const guessed = filename || `tiktok-lyte-${stamp()}.mp4`;
     const target = uniquePath(dir, guessed);
     this.notify(`Saving ${path.basename(target)}`, { progress: 0 });
 

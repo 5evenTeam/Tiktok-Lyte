@@ -4,7 +4,7 @@ const MAX_RULES = 300;
 const MAX_SELECTOR = 500;
 
 const APP_BUTTON_SCRIPT = `(() => {
-  const label = /^(get|open|download)\\s+(the\\s+)?(tiktok\\s+)?app$|^get\\s+tiktok$/i;
+  const label = /^(get|open|download)\\s+(the\\s+)?(tiktok-lyte\\s+)?app$|^get\\s+tiktok-lyte$/i;
   const sweep = () => {
     for (const button of document.querySelectorAll('#top-right-action-bar button, #app-header button')) {
       if (!label.test((button.innerText || '').trim())) continue;

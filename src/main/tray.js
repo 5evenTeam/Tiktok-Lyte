@@ -19,7 +19,7 @@ class TrayController {
     if (this.tray) return;
     const image = nativeImage.createFromPath(ASSETS.tray);
     this.tray = new Tray(image.isEmpty() ? ICON_FALLBACK : image);
-    this.tray.setToolTip('TikTok Desktop');
+    this.tray.setToolTip('TikTok Lyte');
     if (process.platform === 'darwin') {
       this.tray.on('click', () => this.tray.popUpContextMenu(this.#menu()));
     } else {
@@ -33,14 +33,14 @@ class TrayController {
   setUnread(count) {
     this.unread = count;
     if (!this.tray) return;
-    this.tray.setToolTip(count > 0 ? `TikTok Desktop \u2014 ${count} unread` : 'TikTok Desktop');
+    this.tray.setToolTip(count > 0 ? `TikTok Lyte \u2014 ${count} unread` : 'TikTok Lyte');
     this.refresh();
   }
 
   #menu() {
     const s = this.settings.get();
     const template = [
-      { label: 'Open TikTok Desktop', click: () => this.actions.showWindow() },
+      { label: 'Open TikTok Lyte', click: () => this.actions.showWindow() },
       { label: 'Mini player', click: () => this.actions.mini() },
       { type: 'separator' },
       {
@@ -76,7 +76,7 @@ class TrayController {
 
     template.push(
       { type: 'separator' },
-      { label: 'Quit TikTok Desktop', click: () => this.actions.quit() },
+      { label: 'Quit TikTok Lyte', click: () => this.actions.quit() },
     );
 
     return Menu.buildFromTemplate(template);
@@ -84,7 +84,7 @@ class TrayController {
 
   #build() {
     if (!this.tray || this.tray.isDestroyed()) return;
-    this.tray.setToolTip(this.unread > 0 ? `TikTok Desktop \u2014 ${this.unread} unread` : 'TikTok Desktop');
+    this.tray.setToolTip(this.unread > 0 ? `TikTok Lyte \u2014 ${this.unread} unread` : 'TikTok Lyte');
   }
 
   destroy() {

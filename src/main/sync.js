@@ -79,7 +79,7 @@ class Sync {
     const minShell = manifest?.minShell;
 
     if (minShell && semverGt(minShell, app.getVersion())) {
-      this.notify(`TikTok Desktop ${minShell}+ required by the current site build. Update the app.`);
+      this.notify(`TikTok Lyte ${minShell}+ required by the current site build. Update the app.`);
       return { state: 'outdated', message: `Shell ${minShell}+ required.` };
     }
 

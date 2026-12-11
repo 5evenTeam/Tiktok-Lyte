@@ -4,8 +4,8 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..', '..');
 
-const APP_ID = 'dev.maneyhack.tiktokdesktop';
-const APP_NAME = 'TikTok Desktop';
+const APP_ID = 'dev.maneyhack.tiktoklyte';
+const APP_NAME = 'TikTok Lyte';
 
 const PARTITION = 'persist:tiktok';
 
@@ -48,13 +48,13 @@ const DEFAULT_SETTINGS = {
   summonShortcut: 'Control+Alt+T',
   downloadDir: '',
   update: {
-    feedUrl: 'https://updates.maneyhack.dev/tiktok-desktop',
+    feedUrl: 'https://updates.maneyhack.dev/tiktok-lyte',
     auto: true,
     intervalHours: 4,
   },
   sync: {
     enabled: true,
-    manifestUrl: 'https://updates.maneyhack.dev/tiktok-desktop/compat.json',
+    manifestUrl: 'https://updates.maneyhack.dev/tiktok-lyte/compat.json',
     intervalMinutes: 30,
     epoch: 0,
   },

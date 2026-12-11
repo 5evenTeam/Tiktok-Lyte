@@ -1,11 +1,11 @@
-appId: dev.maneyhack.tiktokdesktop
-productName: TikTok Desktop
+appId: dev.maneyhack.tiktoklyte
+productName: TikTok Lyte
 copyright: Copyright (c) 2026 maneyhack
 
 protocols:
-  - name: TikTok Desktop
+  - name: TikTok Lyte
     schemes:
-      - tiktok-desktop
+      - tiktok-lyte
 
 directories:
   output: release
@@ -37,7 +37,7 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: TikTok Desktop
+  shortcutName: TikTok Lyte
   deleteAppDataOnUninstall: false
   differentialPackage: true
 
@@ -76,9 +76,9 @@ linux:
   synopsis: TikTok on the desktop
   desktop:
     entry:
-      Name: TikTok Desktop
-      StartupWMClass: tiktok-desktop
+      Name: TikTok Lyte
+      StartupWMClass: tiktok-lyte
 
 publish:
   provider: generic
-  url: https://updates.maneyhack.dev/tiktok-desktop
+  url: https://updates.maneyhack.dev/tiktok-lyte

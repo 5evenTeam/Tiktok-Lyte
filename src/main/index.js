@@ -91,7 +91,7 @@ function platformToken() {
 if (IS_SMOKE) {
   app.commandLine.appendSwitch('disable-gpu');
   app.commandLine.appendSwitch('no-sandbox');
-  app.setPath('userData', path.join(app.getPath('temp'), 'tiktok-desktop-smoke'));
+  app.setPath('userData', path.join(app.getPath('temp'), 'tiktok-lyte-smoke'));
 }
 
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
@@ -167,7 +167,7 @@ async function main() {
         settingsWin.webContents.send('updater:status', payload);
       }
       if (payload.state === 'ready') {
-        notifyNative('Update ready', `TikTok Desktop ${payload.version} will install on restart.`);
+        notifyNative('Update ready', `TikTok Lyte ${payload.version} will install on restart.`);
       }
     },
   });
@@ -195,7 +195,7 @@ async function main() {
   else Menu.setApplicationMenu(null);
 
   if (app.isPackaged && !IS_SMOKE) {
-    app.setAsDefaultProtocolClient('tiktok-desktop');
+    app.setAsDefaultProtocolClient('tiktok-lyte');
   }
 
   updater.init();
@@ -470,7 +470,7 @@ function wireTabs() {
       params,
       actions: {
         openTab: (url) => tabs.create(url, { activate: true }),
-        downloadUrl: (url, referer) => downloads.saveUrl(url, { referer, filename: `tiktok-${stamp()}.jpg` }),
+        downloadUrl: (url, referer) => downloads.saveUrl(url, { referer, filename: `tiktok-lyte-${stamp()}.jpg` }),
         downloadVideo: () => downloadCurrentVideo(),
         back: () => tabs.back(tab.id),
         forward: () => tabs.forward(tab.id),
@@ -660,7 +660,7 @@ function openSettings() {
     minWidth: 560,
     minHeight: 560,
     backgroundColor: '#0b0b0d',
-    title: 'TikTok Desktop Settings',
+    title: 'TikTok Lyte Settings',
     icon: C.ASSETS.icon,
     autoHideMenuBar: true,
     show: false,
@@ -724,7 +724,7 @@ async function downloadCurrentVideo() {
   }
   downloads.saveUrl(source.src, {
     referer: source.page || 'https://www.tiktok.com/',
-    filename: `tiktok-${stamp()}.mp4`,
+    filename: `tiktok-lyte-${stamp()}.mp4`,
   });
 }
 
@@ -1214,8 +1214,8 @@ function isPathAllowed(target) {
 function showAbout() {
   dialog.showMessageBox(win, {
     type: 'info',
-    title: 'About TikTok Desktop',
-    message: 'TikTok Desktop',
+    title: 'About TikTok Lyte',
+    message: 'TikTok Lyte',
     detail:
       `Version ${app.getVersion()}\n` +
       `Electron ${process.versions.electron} \u00b7 Chromium ${process.versions.chrome}\n\n` +
@@ -1238,7 +1238,7 @@ function buildMacMenu() {
 
 function captureDeepLink(argv) {
   if (!Array.isArray(argv)) return;
-  const link = argv.find((arg) => typeof arg === 'string' && arg.startsWith('tiktok-desktop://'));
+  const link = argv.find((arg) => typeof arg === 'string' && arg.startsWith('tiktok-lyte://'));
   if (!link) return;
   if (tabs) handleDeepLink([link]);
   else pendingDeepLink = link;
@@ -1246,7 +1246,7 @@ function captureDeepLink(argv) {
 
 function handleDeepLink(argv) {
   if (!tabs || !Array.isArray(argv)) return;
-  const link = argv.find((arg) => typeof arg === 'string' && arg.startsWith('tiktok-desktop://'));
+  const link = argv.find((arg) => typeof arg === 'string' && arg.startsWith('tiktok-lyte://'));
   if (!link) return;
   try {
     const url = new URL(link);
