@@ -6,7 +6,7 @@ on:
       tag:
         description: Existing release tag to build and upload to
         required: true
-        default: v1.0.2
+        default: v1.0.3
       ref:
         description: Git ref to build from (empty builds the tag)
         required: false
@@ -29,7 +29,7 @@ jobs:
       - name: Install Electron runtime libraries
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb libnss3 libatk-bridge2.0-0 libgtk-3-0 libgbm1 libasound2
+          sudo apt-get install -y xvfb libnss3 libatk-bridge2.0-0 libgtk-3-0 libgbm1 libasound2 libfuse2
       - run: npm ci
       - run: npm run audit
       - name: Smoke test
@@ -38,12 +38,17 @@ jobs:
         run: npm pkg set author.email="5evenTeam@users.noreply.github.com"
       - name: Build AppImage and deb
         run: npx electron-builder --linux AppImage deb --x64 --publish never --config.linux.artifactName='TikTok.Lyte-${version}-x64.${ext}'
+      - name: Verify AppImage compression
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./package.json').version")
+          node scripts/check-appimage.mjs "release/TikTok.Lyte-$version-x64.AppImage"
       - name: Smoke test packaged Linux builds
         run: |
           set -euo pipefail
           version=$(node -p "require('./package.json').version")
           chmod +x "release/TikTok.Lyte-$version-x64.AppImage"
-          xvfb-run -a "./release/TikTok.Lyte-$version-x64.AppImage" --appimage-extract-and-run --no-sandbox --smoke-test
+          xvfb-run -a "./release/TikTok.Lyte-$version-x64.AppImage" --no-sandbox --smoke-test
           sudo apt-get install -y "./release/TikTok.Lyte-$version-x64.deb"
           name=$(node -p "require('./package.json').name")
           product=$(node -p "require('./package.json').productName")

@@ -56,7 +56,7 @@ const tabSource = read('src/main/tabs.js');
 const adblockPreload = read('src/preload/adblock.js');
 const adblockModule = require(path.join(root, 'src', 'main', 'adblock.js'));
 
-check(pkg.version === '1.0.2', 'package.json is not at 1.0.2');
+check(pkg.version === '1.0.3', 'package.json is not at 1.0.3');
 check(lock.version === pkg.version, 'package-lock.json version is out of sync');
 check(pkg.author?.name === '5evenTeam', 'package.json author is not 5evenTeam');
 check(!pkg.author?.email, 'package.json still carries a personal email');
@@ -89,8 +89,12 @@ check(index.includes('migrateSettings()'), 'legacy update host migration is miss
 check(builder.includes('appId: io.github.5eventeam.tiktoklyte'), 'builder app id is wrong');
 check(builder.includes('url: https://github.com/5evenTeam/tiktok-desktop/releases/latest/download/'), 'builder publish URL is wrong');
 check(builder.includes('artifactName: TikTok.Lyte-${version}-${arch}.${ext}'), 'installer artifact naming is not stable');
+check(
+  /appImage:\r?\n(?:[ \t]+#.*\r?\n)*[ \t]+compression:\s*gzip\r?\n/.test(builder),
+  'AppImage compression is not gzip for the catalog runtime',
+);
 
-check(site.includes("fallbackTag = 'v1.0.2'"), 'Pages fallback tag is stale');
+check(site.includes("fallbackTag = 'v1.0.3'"), 'Pages fallback tag is stale');
 check(manifest.minShell === pkg.version, 'compat.json minShell does not match the package version');
 check(Number.isInteger(manifest.epoch) && manifest.epoch >= 0, 'compat.json epoch is invalid');
 
@@ -100,6 +104,7 @@ for (const file of [
   'SECURITY.md',
   'docs/compat.json',
   'docs/compat.example.json',
+  'scripts/check-appimage.mjs',
 ]) {
   check(fs.existsSync(path.join(root, file)), `${file} is missing`);
 }

@@ -2,6 +2,6 @@
   "epoch": 1,
   "reload": true,
   "purgeServiceWorkers": false,
-  "message": "TikTok Lyte 1.0.2 adds request-level ad blocking and removes sponsored posts from feed payloads.",
-  "minShell": "1.0.2"
+  "message": "TikTok Lyte 1.0.3 ships a catalog-compatible Linux AppImage.",
+  "minShell": "1.0.3"
 }

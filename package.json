@@ -1,7 +1,7 @@
 {
   "name": "tiktok-lyte",
   "productName": "TikTok Lyte",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Native desktop port of TikTok. Live upstream web runtime, real tabs, mini player, ad blocking, downloads, tray, auto-update and remote sync.",
   "main": "src/main/index.js",
   "type": "commonjs",

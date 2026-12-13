@@ -24,10 +24,10 @@ the app. Grab the asset for your platform from
 
 | Platform | Asset |
 |---|---|
-| Windows 10/11 x64 | `TikTok.Lyte-1.0.2-x64.exe` (NSIS) or `TikTok.Lyte-1.0.2-portable.exe` |
-| macOS Apple silicon | `TikTok.Lyte-1.0.2-arm64.dmg` |
-| macOS Intel | `TikTok.Lyte-1.0.2-x64.dmg` |
-| Linux x64 | `TikTok.Lyte-1.0.2-x64.AppImage` or `TikTok.Lyte-1.0.2-x64.deb` |
+| Windows 10/11 x64 | `TikTok.Lyte-1.0.3-x64.exe` (NSIS) or `TikTok.Lyte-1.0.3-portable.exe` |
+| macOS Apple silicon | `TikTok.Lyte-1.0.3-arm64.dmg` |
+| macOS Intel | `TikTok.Lyte-1.0.3-x64.dmg` |
+| Linux x64 | `TikTok.Lyte-1.0.3-x64.AppImage` or `TikTok.Lyte-1.0.3-x64.deb` |
 
 macOS builds are unsigned. Right-click the app and choose **Open**, or clear the
 quarantine flag:
@@ -39,16 +39,16 @@ xattr -dr com.apple.quarantine "/Applications/TikTok Lyte.app"
 Linux AppImages need FUSE on most distributions:
 
 ```bash
-chmod +x TikTok.Lyte-1.0.2-x64.AppImage
-./TikTok.Lyte-1.0.2-x64.AppImage
+chmod +x TikTok.Lyte-1.0.3-x64.AppImage
+./TikTok.Lyte-1.0.3-x64.AppImage
 # No FUSE:
-./TikTok.Lyte-1.0.2-x64.AppImage --appimage-extract-and-run
+./TikTok.Lyte-1.0.3-x64.AppImage --appimage-extract-and-run
 ```
 
 Debian/Ubuntu:
 
 ```bash
-sudo apt install ./TikTok.Lyte-1.0.2-x64.deb
+sudo apt install ./TikTok.Lyte-1.0.3-x64.deb
 ```
 
 The update channel publishes `latest.yml`, `latest-linux.yml` and `latest-mac.yml` beside
@@ -117,19 +117,19 @@ npm run dist:linux
 Artifacts land in `release/`:
 
 ```
-TikTok.Lyte-1.0.2-x64.exe           NSIS installer
-TikTok.Lyte-1.0.2-portable.exe      portable single-file exe
+TikTok.Lyte-1.0.3-x64.exe           NSIS installer
+TikTok.Lyte-1.0.3-portable.exe      portable single-file exe
 latest.yml                          electron-updater feed metadata
-TikTok.Lyte-1.0.2-x64.exe.blockmap  differential update map
+TikTok.Lyte-1.0.3-x64.exe.blockmap  differential update map
 
-TikTok.Lyte-1.0.2-arm64.dmg         macOS Apple silicon
-TikTok.Lyte-1.0.2-x64.dmg           macOS Intel
-TikTok.Lyte-1.0.2-arm64.zip         macOS update archive
-TikTok.Lyte-1.0.2-x64.zip           macOS update archive
+TikTok.Lyte-1.0.3-arm64.dmg         macOS Apple silicon
+TikTok.Lyte-1.0.3-x64.dmg           macOS Intel
+TikTok.Lyte-1.0.3-arm64.zip         macOS update archive
+TikTok.Lyte-1.0.3-x64.zip           macOS update archive
 latest-mac.yml                      macOS updater feed metadata
 
-TikTok.Lyte-1.0.2-x64.AppImage      Linux AppImage
-TikTok.Lyte-1.0.2-x64.deb           Debian/Ubuntu package
+TikTok.Lyte-1.0.3-x64.AppImage      Linux AppImage
+TikTok.Lyte-1.0.3-x64.deb           Debian/Ubuntu package
 latest-linux.yml                    Linux updater feed metadata
 ```
 
@@ -283,7 +283,7 @@ https://5eventeam.github.io/tiktok-desktop/compat.json
   "reload": true,
   "purgeServiceWorkers": false,
   "message": "TikTok shipped a new player build. Tabs reloaded.",
-  "minShell": "1.0.2"
+  "minShell": "1.0.3"
 }
 ```
 
